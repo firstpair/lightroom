@@ -10,6 +10,7 @@ repository, rather than a separate investigation directory.
 | `classic/scripts/shuttle.py`, `classic/scripts/shuttle_receive.sh` | Guarded catalog shuttle and plain-copy receive | Reviewed public source |
 | `classic/scripts/preview_pipeline/` | Portable, independently reviewed preview components | Public source and synthetic tests |
 | `cloud/` | Lightroom (Cloud) indexes, preview fetch, sync status, proxy registration and C2PA auxiliary tools | Reviewed public source |
+| `bin/` | Operator scripts run by hand or by a launch agent (Smart Preview dedupe, Classic 16.0 startup watcher, best-shots ranking); see `bin/README.md` | Public source; machine paths in ignored `*.private.json` |
 | `classic/tests/`, `cloud/tests/` | Synthetic and disposable tests for public components | Public, no real catalog fixtures |
 | `docs/`, `classic/docs/`, `cloud/docs/` | Cookbook, design and operator guidance | Public, anonymized |
 | `OPUS-HANDOFF.md` | Public continuation entry point | Public, no private receipts |
