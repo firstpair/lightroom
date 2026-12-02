@@ -226,6 +226,20 @@ ANALYZE asset_sync_status_ui;
 - **Original export fails.** It fails with `xmp_develop_unavailable` when `getXmpDevelop():take(1)` yields nil. "Original" export also rewrites EXIF, XMP and IPTC, so it is not byte-original.
 - **Cached flags stored as REAL.** In wfindex they are stored as `1.0`/`0.0`.
 
+### 10. Versions: one click on "Original" discards an edit that has no version
+
+Observed in Lightroom (Cloud) 10.0 with Classic 16.0 in December 2026, on one photo. This is a usability defect with no fix of ours.
+
+- **What happens.** A photo was edited only in Classic (Auto Settings) and the edit synced to Cloud. Cloud's Versions panel then listed a single entry, "Original". The current edit was not listed, and no automatic version had been made for the edit that came from Classic.
+- **Clicking "Original" applies it at once.** There is no preview and no Apply step. The edit is replaced by default settings, and the revert syncs back to Classic as a "From Lr mobile" history step with all tone sliders at 0.
+- **Nothing in Cloud leads back.** After the click the list still shows only "Original". Undo (Cmd+Z) is the only way back inside Cloud, and only during that session.
+- **Classic still has it.** The Classic catalog keeps the earlier "Auto Settings" history step below the new "From Lr mobile" step, so the edit can be restored there. Cloud has no equivalent.
+
+**Suggested changes:**
+- Show the current state as an entry in the Versions list, so selecting "Original" is a switch between two listed states.
+- Save an automatic version before applying "Original" or any other version, and when an edit arrives from another client.
+- Preview a version on click and apply it only on an explicit action.
+
 ---
 
 ## Suggested order
@@ -236,6 +250,7 @@ ANALYZE asset_sync_status_ui;
 4. The declared indexes and statistics for Classic (item 5) and Cloud (item 8).
 5. Upload recovery: 404 means invalid, re-upload the XMP, catalog-relative proxy paths, and the startup queue sweep (item 4).
 6. Transaction and exception safety: savepoint fallthrough, provenance writes, completion on error (item 6), and the Cloud lock-is-fatal bug (item 9).
+7. Versions: list the current state and save an automatic version before a version is applied (item 10).
 
 The runtime implementations are public at <https://github.com/firstpair/lightroom>:
 - `classic/lrc16/`: the trigger, point-lookup and incremental-map fixes for Classic 16.0.
