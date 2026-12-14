@@ -1,8 +1,13 @@
 # For Adobe engineers: Lightroom performance and Sync defects with proven fixes
 
-For Adobe engineering. This note covers Lightroom Classic 15.6 and 16.0, and Lightroom desktop 9.6 and 10.0, on macOS. The test catalog holds about 800,000 photos, all synced. Every fix below ran inside the shipping app at runtime, against the live catalog, and was checked against Adobe's own code path, which served as an oracle: the stock query or function ran alongside and the results were compared. Unless a fix is marked "not installed", it produced identical results in those checks. Most fixes are a few lines and can be applied directly in the product.
+For Adobe engineering. This note covers Lightroom Classic 15.6, 16.0 and 16.0.1, and Lightroom desktop 9.6 and 10.0, on macOS. The test catalog holds about 800,000 photos, all synced. Every fix below ran inside the shipping app at runtime, against the live catalog, and was checked against Adobe's own code path, which served as an oracle: the stock query or function ran alongside and the results were compared. Unless a fix is marked "not installed", it produced identical results in those checks. Most fixes are a few lines and can be applied directly in the product.
 
 The items are grouped by product and ordered by impact.
+
+**Short version.** Three changes give most of the gain:
+1. In the two Classic file triggers, change `SELECT id_local` to `SELECT +id_local` (item 1). Moves, relinks and Smart Preview builds go from seconds per file to under a millisecond.
+2. Stop rebuilding, copying and re-sending the whole tracked image map on every Sync change (item 2). This alone stalled Smart Preview building for hours.
+3. Don't rewrite unchanged capture dates with ".000" (item 3). That requeued 131,000 unchanged photos for upload.
 
 ---
 
@@ -33,6 +38,7 @@ DELETE FROM AgLibraryImageSyncedAssetData
 
 **Fix:** in the DELETE subquery only, change `SELECT id_local` to `SELECT +id_local`. The unary `+` strips affinity, and the plan becomes `SEARCH … USING INDEX (image=? AND payloadKey=?)`.
 - Verified on the live catalog: every image key is numeric and integral, the selected rows are identical (stock vs corrected), and counter updates and deletions are unchanged.
+- Still present in 16.0.1 (December 2026): the trigger text is unchanged, and the stock DELETE took 1.9–2.6 s against under 1 ms corrected.
 - **Better durable fix:** declare `image INTEGER` and normalize the existing REAL keys. The same affinity trap exists wherever the untyped `AgLibraryImageOzAssetIds.image` is compared with `Adobe_images.id_local`.
 
 ### 2. The tracked image map is rebuilt, copied and re-sent in full on every change
@@ -112,7 +118,8 @@ DELETE FROM AgLibraryImageSyncedAssetData
 5. **Orphaned queue states.**
    - `AgPendingOzDocs` rows in `needs_binary` with no row in any SourceSync download table never progress. Re-admitting them with `addSyncSourceIdsForSync('downloadBinary', ids, timestamp)` completed them (1,387 and 613 rows).
    - Rows left `updating` after an interrupted batch are never retried: `resetErrorState` only resets `state='error'`.
-   - **Fix:** a startup consistency sweep for both cases.
+   - Downloads attempted before an external volume mounts go to `error` and stay there until the next launch, because `resetErrorStateOfPendingDocs` runs only at startup. After a reboot, six rows failed in the four minutes before the photo volume appeared and did not retry once it was online.
+   - **Fix:** a startup consistency sweep for the first two cases, and retry `error` rows when a volume comes online (or periodically).
 
 ### 5. Missing Classic indexes, and startup removes user-added ones
 
@@ -137,7 +144,7 @@ For the last index, change `LrWFSyncStatusDestPathQueries` to test `LOWER(fileNa
 
 ### 6. Transactions, scheduling and request plumbing
 
-- **Silent autocommit.** `doInSessionWithTransaction` swallows a failed `SAVEPOINT` (SQLITE_BUSY, "statements in progress") and runs the body in autocommit, after which `RELEASE` fails with "no such savepoint". Writes therefore commit without atomicity.
+- **Silent autocommit.** `doInSessionWithTransaction` swallows a failed `SAVEPOINT` (SQLITE_BUSY, "statements in progress") and runs the body in autocommit, after which `RELEASE` fails with "no such savepoint". Writes therefore commit without atomicity. Reproduced again on 16.0.1.
   - **Fix:** wait or fail; never fall through to autocommit.
 - **Provenance written outside a transaction.**
   - `AgLibraryImageQueries.readCAIAuthenticationData` is a nominal read that migrates legacy `caiAuthenticationInfo` into `AgProvenanceInfoEntity`, through `PreviewDataQueries.getStillPreviewData` (`doInSession`, no transaction).
