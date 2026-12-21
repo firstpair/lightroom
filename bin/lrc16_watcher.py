@@ -6,7 +6,8 @@ Paths come from lrc16_watcher.private.json next to this file (or $LRC16_WATCHER_
   state        folder with MANIFEST.json, AUTOMATION-AUTHORIZED.json, runs/ and lifecycle/
   helper_root  folder where the helper app reads HELPER-REQUEST.txt and writes HELPER-RESPONSE.txt
   helper_app   the Accessibility-authorized helper app
-MANIFEST.json pins this file by absolute path and SHA-256; re-pin after any edit. See README.md."""
+MANIFEST.json pins this file by absolute path and SHA-256; re-pin after any edit. Its application_version is a
+prefix: "16" accepts 16.0, 16.0.1, 16.1 and so on. See README.md."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, os, plistlib, re, subprocess, time, uuid
 CONFIG = Path(os.environ.get('LRC16_WATCHER_CONFIG') or Path(__file__).resolve().with_name('lrc16_watcher.private.json'))
@@ -28,6 +29,8 @@ def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def save(p, v):
     tmp = p.with_suffix('.temporary'); tmp.write_text(json.dumps(v, indent=2)); os.replace(tmp, p)
 def utc(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def version_ok(installed, pinned): return installed == pinned or installed.startswith(pinned + '.')
 
 def outcome(ui, native):
     if 'WRONG_CATALOG nil' in ui: return 'retry_no_catalog_yet', {}
@@ -53,22 +56,50 @@ def after_helper(state, answer, now):
         state['next_attempt_epoch'] = now + min(WAIT_BACKOFF_FIRST * 2 ** (n - 1), WAIT_BACKOFF_MAX); return
     state['phase'] = 'blocked_' + answer
 
-def expired_cleanly(runs, first_run):
-    """Phases whose newest INSTALLED/RESTORED line in this process's runs is a clean bound expiry."""
-    out = []
+def ended_phases(runs, first_run):
+    """(clean, bad): point/mapcount phases whose newest INSTALLED/RESTORED line in this process's runs says they ended,
+    split into clean bound expiries and everything else (mismatch, error, failed restore)."""
+    out, bad = [], []
     for phase in ('point', 'mapcount'):
         last = None
         for run in runs.iterdir():
             f = run / phase / 'native.txt'
             if not run.is_dir() or run.name < first_run or not f.exists(): continue
             text = f.read_text(errors='replace')
-            if 'NOT_RESTORED' in text: return []
+            if 'NOT_RESTORED' in text and phase not in bad: bad.append(phase)
             for m in re.finditer(r'^(\d+\.\d+) (INSTALLED |RESTORED reason=)(.*)$', text, re.M):
                 if last is None or float(m.group(1)) > last[0]: last = (float(m.group(1)), m.group(2), m.group(3))
         if last and last[1].startswith('RESTORED'):
-            if not re.match(r'(bound reached|final timer)', last[2]) or 'mismatches=0' not in last[2] or re.search(r'errors=[1-9]', last[2]): return []
-            out.append(phase)
-    return out
+            if not re.match(r'(bound reached|final timer)', last[2]) or 'mismatches=0' not in last[2] or re.search(r'errors=[1-9]', last[2]):
+                if phase not in bad: bad.append(phase)
+            else: out.append(phase)
+    return out, bad
+
+QUIET = {'not_dispatched', 'click_submitted', 'verified', 'skipped_not_main_catalog', 'wrong_catalog'}  # no failure popup
+
+def alert_for(version, pinned, key, state, bad):
+    """(once-only key, text) of the popup this tick should show, or None."""
+    ask = '\n\nAsk Claude Code to recheck the LrC launcher.'
+    if not version_ok(version, pinned):
+        return f'unsupported-{version}', f'Lightroom Classic is now {version}. The performance fixes are made for {pinned}.x and were NOT applied.' + ask
+    if state['phase'] not in QUIET:
+        return f'{key}-{state["phase"]}', f'The performance fixes did not go in on Lightroom Classic {version} ({state["phase"]}).' + ask
+    if state.get('slow_reported'):
+        return f'{key}-slow', f'Lightroom Classic {version} has not answered the performance-fix request for {NATIVE_TIMEOUT // 60} minutes.' + ask
+    if bad:
+        return f'{key}-bad-{"-".join(bad)}', f'A performance fix turned itself off on Lightroom Classic {version} after an error or a wrong answer: {", ".join(bad)}.' + ask
+    if state['phase'] == 'verified':
+        return f'new-{version}', f'Lightroom Classic {version} is new here. All performance fixes went in.' + ask
+    return None
+
+def popup_once(alert):
+    """Recorded before it is shown, so a popup can never repeat."""
+    f = ROOT / 'popups.json'; shown = json.loads(f.read_text()) if f.exists() else {}
+    if not alert or alert[0] in shown: return
+    shown[alert[0]] = utc(); save(f, shown)
+    script = ('on run argv\ndisplay dialog (item 1 of argv) with title "Lightroom launcher" buttons {"OK"} '
+              'default button 1 with icon caution giving up after 600\nend run')
+    subprocess.run(['/usr/bin/osascript', '-e', script, alert[1]], capture_output=True)
 
 def classic_pid():
     ps = subprocess.run(['/bin/ps', '-axo', 'pid=,etime=,comm='], capture_output=True, text=True, check=True).stdout
@@ -90,14 +121,19 @@ def main():
     manifest = json.loads((ROOT / 'MANIFEST.json').read_text())
     for path, h in manifest['sha256'].items():
         if sha(path) != h: raise RuntimeError('Pinned file changed: ' + path)
-    if plistlib.loads((APP / 'Contents/Info.plist').read_bytes())['CFBundleShortVersionString'] != manifest['application_version']: return
+    version = plistlib.loads((APP / 'Contents/Info.plist').read_bytes())['CFBundleShortVersionString']
     found = classic_pid()
     if not found: return
+    if not version_ok(version, manifest['application_version']):
+        if not args.dry_run: popup_once(alert_for(version, manifest['application_version'], '', {}, []))
+        return
     pid, start, up = found
     key = hashlib.sha256((str(pid) + ':' + start).encode()).hexdigest()[:24]
     folder = ROOT / 'lifecycle' / key; folder.mkdir(parents=True, exist_ok=True); statefile = folder / 'state.json'
-    state = json.loads(statefile.read_text()) if statefile.exists() else {'pid': pid, 'launch_time': start, 'phase': 'not_dispatched', 'clicks': 0, 'history': []}
+    state = json.loads(statefile.read_text()) if statefile.exists() else {'pid': pid, 'launch_time': start, 'app_version': version, 'phase': 'not_dispatched', 'clicks': 0, 'history': []}
     runs = ROOT / 'runs'; runs.mkdir(exist_ok=True)
+    bad = ended_phases(runs, Path(state['history'][0]['run']).name)[1] if state['phase'] == 'verified' and state['history'] else []
+    if not args.dry_run: popup_once(alert_for(version, manifest['application_version'], key, state, bad))
     if state['phase'] == 'click_submitted':
         fresh = sorted(x.name for x in runs.iterdir() if x.is_dir() and x.name not in state['prior_runs'])
         if len(fresh) > 1: state['phase'] = 'ambiguous_native_receipts'; save(statefile, state); return
@@ -118,7 +154,7 @@ def main():
             save(statefile, state)
         return
     if state['phase'] == 'verified' and state['history'] and state.get('renewals', 0) < RENEW_MAX and time.time() - state.get('click_epoch', 0) > RENEW_MIN_INTERVAL:
-        gone = expired_cleanly(runs, Path(state['history'][0]['run']).name)
+        gone = [] if bad else ended_phases(runs, Path(state['history'][0]['run']).name)[0]
         if args.dry_run: print(json.dumps({'pid': pid, 'expired_cleanly': gone}))
         if gone and not args.dry_run:
             state.update(phase='not_dispatched', clicks=0, renewals=state.get('renewals', 0) + 1); state.setdefault('renewal_log', []).append({'utc': utc(), 'expired': gone})
@@ -126,7 +162,7 @@ def main():
     if state['phase'] != 'not_dispatched': return
     if up < MIN_UPTIME or time.time() < state.get('next_attempt_epoch', 0): return
     if args.dry_run:
-        print(json.dumps({'pid': pid, 'launch_time': start, 'uptime': up, 'would_dispatch': True, 'pins_verified': True})); return
+        print(json.dumps({'pid': pid, 'launch_time': start, 'uptime': up, 'app_version': version, 'would_dispatch': True, 'pins_verified': True})); return
     state.update(phase='click_submitted', prior_runs=sorted(x.name for x in runs.iterdir() if x.is_dir()), click_epoch=time.time(), intent_utc=utc())
     state['clicks'] += 1; save(statefile, state)
     nonce = uuid.uuid4().hex

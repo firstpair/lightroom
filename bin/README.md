@@ -7,8 +7,8 @@ a Git-ignored `*.private.json` beside the script, or passed as arguments.
 | Script | Purpose | Run by |
 |---|---|---|
 | `sp_dedupe.py` | Share identical Smart Previews between Classic and Lightroom (Cloud) on disk | hand, after each sync batch |
-| `lrc16_watcher.py` | Reapply the Lightroom Classic 16.0 runtime fixes after each Classic launch and after they expire | launch agent, every 30 s |
-| `lrc16_click_once.py` | Apply the Classic 16.0 fixes once, now, and print the receipts | hand |
+| `lrc16_watcher.py` | Reapply the Lightroom Classic 16.x runtime fixes after each Classic launch and after they expire | launch agent, every 30 s |
+| `lrc16_click_once.py` | Apply the Classic 16.x fixes once, now, and print the receipts | hand |
 | `bestshots_export_meta.py`, `bestshots_embed.py`, `bestshots_score.py`, `bestshots_sync.sh` | Rank a catalog's photos and build best-of lists | hand |
 
 Related code elsewhere in this repository: `classic/lrc16/` builds the
@@ -89,12 +89,12 @@ folder.
 - Tested on macOS 26 with Lightroom Classic 16.0 and Lightroom (Cloud) 10.0
   on one library. There are no synthetic tests for it yet.
 
-## lrc16_watcher.py: keep the Classic 16.0 fixes installed
+## lrc16_watcher.py: keep the Classic 16.x fixes installed
 
 The three runtime fixes built by `classic/lrc16/build.py` (see
 `classic/lrc16/README.md`) last only until Classic quits, and two of them end
 on their own after their time bounds. This watcher is meant to run every 30 s
-from a launch agent. Once per Classic 16.0 process, at least 90 s after
+from a launch agent. Once per Classic 16.x process, at least 90 s after
 launch, it asks a small Accessibility-authorized helper app to click
 **Scripts > Apply verified performance fixes**, then reads that run's
 receipts. In a long-lived Classic it clicks again after the `point` or
@@ -115,7 +115,11 @@ Copy `lrc16_watcher.example.json` to `lrc16_watcher.private.json` (or set
 `sha256` map of absolute paths to hashes: this watcher, the Scripts-menu
 file, the helper's two AppleScripts and its executable. The watcher raises
 `Pinned file changed` and does nothing if any hash differs, and exits quietly
-if Classic is not that version. **After editing `lrc16_watcher.py`, update
+if Classic is not that version. `application_version` is a prefix: `16`
+accepts every 16.x update, `16.1` only 16.1 and 16.1.x. The installer still
+checks Lightroom's own trigger SQL and changes nothing if Adobe altered it;
+the process's `lifecycle/<key>/state.json` then says `failed_native` or
+`failed_phase` and records the Classic version in `app_version`. **After editing `lrc16_watcher.py`, update
 its hash in `MANIFEST.json`.**
 
 Launch agent arguments:
@@ -138,6 +142,11 @@ watcher needs `plistlib`.
   Classic process after 3 answers. Other wait answers back off from 60 s to
   30 min and stop after 20 attempts.
 - Re-clicks after a clean expiry happen at most once an hour.
+- It shows a popup when a Classic version is first seen (fixes applied, or
+  not applied because the version is outside `application_version`), when a
+  run fails or gets no answer for 30 minutes, and when a fix turns itself off
+  after an error or a wrong answer. Each popup shows once, is recorded in
+  `<state>/popups.json`, and closes by itself after 10 minutes.
 
 ### Check and stop
 
