@@ -2,7 +2,7 @@
 
 This cookbook explains repairs and diagnostic methods developed while recovering a large Lightroom Classic catalog and its Lightroom cloud state. It is organized by the problem you have, with prerequisites, verification, and an exit path for each recipe. Start with [the repository README](../classic/README.md) for the available commands and supported configuration.
 
-The reference environment was macOS on Apple silicon, Lightroom Classic 15.6 and then 16.0, and Lightroom desktop 9.6 and 10.0. Application internals, database schemas, and native request contracts are version dependent. The public package contains our own configurable helpers; a successful private control does not qualify a different app build, catalog, or newly generated installer. In particular, the public affinity correction and durable schema index are disabled by default pending an actual current native qualification.
+The reference environment was macOS on Apple silicon, Lightroom Classic 15.6 and then 16.0–16.1, and Lightroom desktop 9.6 and 10.0. Application internals, database schemas, and native request contracts are version dependent. The public package contains our own configurable helpers; a successful private control does not qualify a different app build, catalog, or newly generated installer. In particular, the public affinity correction and durable schema index are disabled by default pending an actual current native qualification.
 
 ## What has actually been repaired
 
@@ -34,7 +34,7 @@ The [README](../classic/README.md) describes the current executable package. It 
 | --- | --- |
 | Bounded map/count reuse, isolated C copying, point tracking, paired map transport, date equivalence and startup renewal | Configurable source in [templates/runtime](../classic/templates/runtime) and [scripts/manage.py](../classic/scripts/manage.py); fresh manual native qualification required |
 | SQL-affinity correction and `UPPER(sha256)` expression index | Optional advanced routes in the package; **both disabled by default** |
-| Classic 16.0 trigger affinity, point lookup and incremental map/count | [classic/lrc16](../classic/lrc16/README.md): one generated Scripts-menu action, run natively on the reference catalog |
+| Classic 16.x trigger affinity, point lookup, incremental map/count, and finishing Sync records left `updating` | [classic/lrc16](../classic/lrc16/README.md): one generated Scripts-menu action, run natively on the reference catalog; [bin/lrc16_watcher.py](../bin/README.md) reapplies it after each launch |
 | Stuck upload recovery (retry, develop re-save, preview re-registration) | [classic/sync-recovery](../classic/sync-recovery/README.md): read-only preflight plus generated per-list actions |
 | Durable product fixes for Adobe | [For Adobe engineers](../docs/ADOBE-ENGINEERS.md) |
 | Destination-folder admission | [An authored example adapter](../classic/examples/folder_resolver.lua), requiring independent preservation admission; it is not automatically dispatched |
@@ -357,9 +357,9 @@ Inside Lightroom, a five-minute maintenance check renews separately bounded guar
 
 **Limits.** Some fixes are runtime-only; the SHA expression index is a schema change. Reapplication after launch is not an object surviving quit, an indefinite lifetime guarantee, or a benchmark of sustained throughput. An app update or changed dependency must fail the pin gate and require a fresh qualification.
 
-## Apply the Classic 16.0 fixes after each launch
+## Apply the Classic 16 fixes after each launch
 
-**Prerequisites.** Lightroom Classic 16.0 and a recent catalog backup. The fixes touch only TEMP objects and the running process, but take the backup anyway.
+**Prerequisites.** Lightroom Classic 16.0 or later 16.x and a recent catalog backup. The fixes touch only TEMP objects and the running process, but take the backup anyway.
 
 **Symptom.** After updating to 16.0, folder moves leave folders marked missing or missing from the panel until restart, new collections don't appear, Smart Previews stop building, and Classic sits at several hundred percent CPU. All of these come from MainServer being saturated. The catalog rows are written; only the panels lag. A 90 s profile of every Main database call showed two kinds of work:
 
@@ -372,6 +372,10 @@ Inside Lightroom, a five-minute maintenance check renews separately bounded guar
 - the indexed `isImageIdTracked` lookup;
 - the incremental map/count with C copies.
 
+To run it automatically, use [bin/lrc16_watcher.py](../bin/README.md) from a LaunchAgent. It clicks the action once
+per Classic process, again after a fix ends cleanly at its time bound, and shows a popup the first time it sees a
+new Classic version and whenever a run fails.
+
 **Verify.** Read `native.txt` in the run directory. Each phase reports `true`, `ALREADY_ACTIVE` or why it changed nothing. On the trigger phase, `SAME_ROWS … stock=… corrected=…` shows the rows matched and the time saved. Map/count `PROGRESS` lines must show `mismatches=0`. CPU and panel refresh should recover within a minute.
 
 **Install while busy.** If the catalog is busy, a savepoint cannot open. Earlier versions then answered `WAIT_TRANSACTION`, and on a busy catalog that never cleared. The current build installs in autocommit (TEMP objects only) and undoes a partial step:
@@ -381,7 +385,37 @@ Inside Lightroom, a five-minute maintenance check renews separately bounded guar
 
 **Undo.** Quit Classic.
 
-**Limits.** Runtime-only: every launch needs a new run. Checked on 16.0 only; any other version fails closed on the SQL text check.
+**Limits.** Runtime-only: every launch needs a new run. Checked natively on 16.0, 16.0.1 and 16.1. A version whose trigger SQL differs fails closed on the SQL text check; the watcher accepts any 16.x and leaves the decision to that check.
+
+## Finish a Sync record left `updating`
+
+**Symptom.** Sync shows a few photos waiting and never moves. In `AgPendingOzDocs` one row is `updating` and the rest
+are `asset_ready`. `LrClassicLogs/LrCatDownloadOperations.log` has `starting processAssetReadyPayload <id>` for that
+row and no `Ending` line. Both times this happened on the reference catalog (16.0 and 16.1), the record was a second
+cloud record for a photo that was already linked: Classic had just made a "Copy 1" virtual copy and linked it.
+
+**Mechanism.** The processing step never returns, so the records behind it wait. A restart releases them, but the
+hung row stays `updating`: Classic's launch-time reset only retries `error` rows.
+
+**Procedure.**
+1. Quit Classic normally and reopen it. Do not finish a row while the process that started it is still running:
+   its step may still be pending.
+2. In the new process, hand the row back to Lightroom's own
+   `LrCatDownloadOperations.processDownloadComplete(request, {ozDocId}, ozCatalogId, ozUserId)`. The `finish` phase in
+   [classic/lrc16](../classic/lrc16/README.md) does this for rows listed in `FINISH-REQUEST.txt`, after checking each is
+   still `updating` with the same `revId`, is linked to exactly one image, and is not held by an ordinary request.
+   `bin/lrc16_watcher.py` writes that list itself for rows whose processing started before the current launch. For
+   a row hung in the running process, it shows a popup after 30 minutes asking you to restart.
+
+**Verify.** The log shows a new `starting`/`Ending processAssetReadyPayload` pair for the row, the row is gone from
+`AgPendingOzDocs`, and its link (to the copy) is unchanged. On the reference catalog this took under a second, and the
+queue was empty afterwards.
+
+**Undo.** Nothing of our own is written; Lightroom performs its normal completion.
+
+**Limits.** Seen and fixed twice. The cause of the hang is not known; see
+[For Adobe engineers](../docs/ADOBE-ENGINEERS.md), item 4. A row that is not linked to exactly one image is held and
+reported, not finished.
 
 ## Unstick cloud uploads without rebuilding previews
 
