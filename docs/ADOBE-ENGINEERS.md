@@ -1,6 +1,6 @@
 # For Adobe engineers: Lightroom performance and Sync defects with proven fixes
 
-For Adobe engineering. This note covers Lightroom Classic 15.6, 16.0 and 16.0.1, and Lightroom desktop 9.6 and 10.0, on macOS. The test catalog holds about 800,000 photos, all synced. Every fix below ran inside the shipping app at runtime, against the live catalog, and was checked against Adobe's own code path, which served as an oracle: the stock query or function ran alongside and the results were compared. Unless a fix is marked "not installed", it produced identical results in those checks. Most fixes are a few lines and can be applied directly in the product.
+For Adobe engineering. This note covers Lightroom Classic 15.6, 16.0, 16.0.1 and 16.1, and Lightroom desktop 9.6 and 10.0, on macOS. The test catalog holds about 800,000 photos, all synced. Every fix below ran inside the shipping app at runtime, against the live catalog, and was checked against Adobe's own code path, which served as an oracle: the stock query or function ran alongside and the results were compared. Unless a fix is marked "not installed", it produced identical results in those checks. Most fixes are a few lines and can be applied directly in the product.
 
 The items are grouped by product and ordered by impact.
 
@@ -38,7 +38,7 @@ DELETE FROM AgLibraryImageSyncedAssetData
 
 **Fix:** in the DELETE subquery only, change `SELECT id_local` to `SELECT +id_local`. The unary `+` strips affinity, and the plan becomes `SEARCH … USING INDEX (image=? AND payloadKey=?)`.
 - Verified on the live catalog: every image key is numeric and integral, the selected rows are identical (stock vs corrected), and counter updates and deletions are unchanged.
-- Still present in 16.0.1 (December 2026): the trigger text is unchanged, and the stock DELETE took 1.9–2.6 s against under 1 ms corrected.
+- Still present in 16.0.1 and 16.1 (December 2026): the trigger text is unchanged. On 16.1 the stock DELETE took 2.0–3.8 s against under 1 ms corrected.
 - **Better durable fix:** declare `image INTEGER` and normalize the existing REAL keys. The same affinity trap exists wherever the untyped `AgLibraryImageOzAssetIds.image` is compared with `Adobe_images.id_local`.
 
 ### 2. The tracked image map is rebuilt, copied and re-sent in full on every change
@@ -118,6 +118,9 @@ DELETE FROM AgLibraryImageSyncedAssetData
 5. **Orphaned queue states.**
    - `AgPendingOzDocs` rows in `needs_binary` with no row in any SourceSync download table never progress. Re-admitting them with `addSyncSourceIdsForSync('downloadBinary', ids, timestamp)` completed them (1,387 and 613 rows).
    - Rows left `updating` after an interrupted batch are never retried: `resetErrorState` only resets `state='error'`.
+   - **A second cloud record for an already linked photo can hang processing and stop the whole download queue.** Seen twice (16.0 on Dec 12, 16.1 on Dec 23, 2026). `processAssetReadyPayload` started, `maybeCreateVirtualCopy` made and linked "Copy 1", and `Ending processAssetReadyPayload` was never logged. The row stayed `updating`, and every later `asset_ready` record waited behind it until Classic was restarted (8 records the second time, for 10 hours). After the restart the hung row is still `updating`, because the launch reset skips it.
+     - **Workaround (verified twice):** in the next Classic process, call `LrCatDownloadOperations.processDownloadComplete(request, {ozDocId}, ozCatalogId, ozUserId)` for that row. Lightroom ran `processAssetReadyPayload` again, ended it within a second and removed the row, and the existing link to the copy stayed. This now runs automatically after each launch for rows whose processing started in an earlier process (`classic/lrc16/server/finish.lua`).
+     - **Fix:** find out why processing does not return after the virtual copy is made; time-limit or fail the step instead of leaving it open; and include `updating` rows whose owner process is gone in the launch reset.
    - Downloads attempted before an external volume mounts go to `error` and stay there until the next launch, because `resetErrorStateOfPendingDocs` runs only at startup. After a reboot, six rows failed in the four minutes before the photo volume appeared and did not retry once it was online.
    - **Fix:** a startup consistency sweep for the first two cases, and retry `error` rows when a volume comes online (or periodically).
 
@@ -260,7 +263,7 @@ Observed in Lightroom (Cloud) 10.0 with Classic 16.0 in December 2026, on one ph
 7. Versions: list the current state and save an automatic version before a version is applied (item 10).
 
 The runtime implementations are public at <https://github.com/firstpair/lightroom>:
-- `classic/lrc16/`: the trigger, point-lookup and incremental-map fixes for Classic 16.0.
+- `classic/lrc16/`: the trigger, point-lookup and incremental-map fixes for Classic 16.x, plus the finish step for rows left `updating`.
 - `classic/sync-recovery/`: the upload recovery actions.
 - `classic/templates/runtime/`: the 15.6 versions, including the delta transport.
 - `cloud/`: the Cloud index installer.

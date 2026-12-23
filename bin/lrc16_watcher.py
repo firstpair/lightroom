@@ -6,6 +6,7 @@ Paths come from lrc16_watcher.private.json next to this file (or $LRC16_WATCHER_
   state        folder with MANIFEST.json, AUTOMATION-AUTHORIZED.json, runs/ and lifecycle/
   helper_root  folder where the helper app reads HELPER-REQUEST.txt and writes HELPER-RESPONSE.txt
   helper_app   the Accessibility-authorized helper app
+  catalog      the .lrcat the installer is built for; only read here (its Sync queue, every 5 min)
 MANIFEST.json pins this file by absolute path and SHA-256; re-pin after any edit. Its application_version is a
 prefix: "16" accepts 16.0, 16.0.1, 16.1 and so on. See README.md."""
 from pathlib import Path
@@ -13,10 +14,15 @@ import argparse, datetime, fcntl, hashlib, json, os, plistlib, re, subprocess, t
 CONFIG = Path(os.environ.get('LRC16_WATCHER_CONFIG') or Path(__file__).resolve().with_name('lrc16_watcher.private.json'))
 _cfg = {k: Path(v).expanduser() for k, v in json.loads(CONFIG.read_text()).items()}
 ROOT, HELPER_ROOT, HELPER_APP = _cfg['state'], _cfg['helper_root'], _cfg['helper_app']
+CATALOG = _cfg.get('catalog')
+SYNC_LOG = Path.home() / 'Library/Logs/Adobe/Lightroom/LrClassicLogs/LrCatDownloadOperations.log'
 APP = Path('/Applications/Adobe Lightroom Classic/Adobe Lightroom Classic.app')
 EXE = str(APP / 'Contents/MacOS/Adobe Lightroom Classic')
-PHASES = ('trigger', 'point', 'mapcount')
+PHASES = ('trigger', 'point', 'mapcount', 'finish')
 GOOD = {'true', 'ALREADY_ACTIVE'}
+def good(phase, res): return res in GOOD or phase == 'finish' and re.match(r'(NOTHING|SUBMITTED|HELD)\b', res)
+SYNC_CHECK_EVERY = 300   # read the catalog's Sync queue at most this often
+STUCK_AFTER = 1800       # a record 'updating' this long in the current process gets a popup (quit and reopen)
 MIN_UPTIME = 90          # let the catalog open before the first click
 MAX_CLICKS = 3           # total clicks per Classic process (only for WAIT_TRANSACTION retries)
 RETRY_AFTER = 180
@@ -40,8 +46,8 @@ def outcome(ui, native):
     if 'native callback result=' not in ui: return 'waiting_native_callback', {}
     phases = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r'PHASE (\w+) ok=(\w+) result=(.*)', native)}
     if set(phases) != set(PHASES): return 'failed_phase_receipt', phases
-    if all(ok == 'true' and res in GOOD for ok, res in phases.values()): return 'verified', phases
-    if all(ok == 'true' and res in GOOD | {'WAIT_TRANSACTION'} for ok, res in phases.values()): return 'retry_wait_transaction', phases
+    if all(ok == 'true' and good(p, res) for p, (ok, res) in phases.items()): return 'verified', phases
+    if all(ok == 'true' and (good(p, res) or res == 'WAIT_TRANSACTION') for p, (ok, res) in phases.items()): return 'retry_wait_transaction', phases
     return 'failed_phase', phases
 
 def after_helper(state, answer, now):
@@ -77,7 +83,7 @@ def ended_phases(runs, first_run):
 
 QUIET = {'not_dispatched', 'click_submitted', 'verified', 'skipped_not_main_catalog', 'wrong_catalog'}  # no failure popup
 
-def alert_for(version, pinned, key, state, bad):
+def alert_for(version, pinned, key, state, bad, hung=()):
     """(once-only key, text) of the popup this tick should show, or None."""
     ask = '\n\nAsk Claude Code to recheck the LrC launcher.'
     if not version_ok(version, pinned):
@@ -88,18 +94,67 @@ def alert_for(version, pinned, key, state, bad):
         return f'{key}-slow', f'Lightroom Classic {version} has not answered the performance-fix request for {NATIVE_TIMEOUT // 60} minutes.' + ask
     if bad:
         return f'{key}-bad-{"-".join(bad)}', f'A performance fix turned itself off on Lightroom Classic {version} after an error or a wrong answer: {", ".join(bad)}.' + ask
-    if state['phase'] == 'verified':
+    done = state.get('finish_done_epoch')  # only judge rows seen after the finish run answered, plus 2 min
+    left = [d for d in state.get('finish_tried', []) if d in state.get('still_updating', [])] if done and state.get('sync_checked', 0) > done + 120 else []
+    if left:
+        return f'{key}-unfinished-{"-".join(left)}', f'Sync is still stuck on {len(left)} record(s) after the launcher asked Lightroom Classic to finish them.' + ask
+    if hung:
+        return f'{key}-hung-{"-".join(hung)}', (f'Sync has been stuck on {len(hung)} record(s) for over {STUCK_AFTER // 60} minutes. '
+            'Quit and reopen Lightroom Classic; the launcher will then finish them.\n\nIf it stays stuck, ask Claude Code to recheck the LrC launcher.')
+    if state['phase'] == 'verified' and f'new-{version}' not in shown():
         return f'new-{version}', f'Lightroom Classic {version} is new here. All performance fixes went in.' + ask
     return None
 
+def shown():
+    f = ROOT / 'popups.json'; return json.loads(f.read_text()) if f.exists() else {}
+
 def popup_once(alert):
     """Recorded before it is shown, so a popup can never repeat."""
-    f = ROOT / 'popups.json'; shown = json.loads(f.read_text()) if f.exists() else {}
-    if not alert or alert[0] in shown: return
-    shown[alert[0]] = utc(); save(f, shown)
+    seen = shown()
+    if not alert or alert[0] in seen: return
+    seen[alert[0]] = utc(); save(ROOT / 'popups.json', seen)
     script = ('on run argv\ndisplay dialog (item 1 of argv) with title "Lightroom launcher" buttons {"OK"} '
               'default button 1 with icon caution giving up after 600\nend run')
     subprocess.run(['/usr/bin/osascript', '-e', script, alert[1]], capture_output=True)
+
+def updating_rows():
+    """{ozDocId: revId} of AgPendingOzDocs rows in state 'updating'; None if the catalog could not be read now."""
+    import sqlite3
+    try:
+        from urllib.parse import quote
+        c = sqlite3.connect(f'file:{quote(str(CATALOG))}?mode=ro', uri=True, timeout=2)
+        try:
+            c.execute('PRAGMA query_only = 1')
+            return dict(c.execute("SELECT ozDocId, revId FROM AgPendingOzDocs WHERE state = 'updating'").fetchall())
+        finally: c.close()
+    except sqlite3.Error: return None
+
+def processing_started(doc):
+    """Epoch of the last 'starting processAssetReadyPayload <doc>' in Lightroom's Sync log, or None if it is absent
+    or a later 'Ending processAssetReadyPayload <doc>' exists."""
+    r = subprocess.run(['/usr/bin/grep', '-a', '-F', 'processAssetReadyPayload ' + doc, str(SYNC_LOG)], capture_output=True, text=True)
+    last = None
+    for line in r.stdout.splitlines():
+        m = re.match(r'(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\.\d+([+-]\d\d:\d\d)', line)
+        if not m: continue
+        t = datetime.datetime.fromisoformat(m.group(1) + m.group(2)).timestamp()
+        last = (t, 'starting' in line.split('processAssetReadyPayload')[0])
+    return last[0] if last and last[1] else None
+
+def check_sync(state, launch_epoch, now):
+    """Records to finish (left 'updating' by an earlier process) and records hung in this process."""
+    if not CATALOG or now - state.get('sync_checked', 0) < SYNC_CHECK_EVERY: return None
+    rows = updating_rows()
+    if rows is None: return None
+    state['sync_checked'] = now
+    orphans, hung = {}, []
+    for doc, rev in rows.items():
+        start = processing_started(doc)
+        if start is None: continue
+        if start < launch_epoch: orphans[doc] = rev
+        elif now - start > STUCK_AFTER: hung.append(doc)
+    state['still_updating'] = sorted(set(orphans) | set(hung))
+    return orphans, hung
 
 def classic_pid():
     ps = subprocess.run(['/bin/ps', '-axo', 'pid=,etime=,comm='], capture_output=True, text=True, check=True).stdout
@@ -133,7 +188,17 @@ def main():
     state = json.loads(statefile.read_text()) if statefile.exists() else {'pid': pid, 'launch_time': start, 'app_version': version, 'phase': 'not_dispatched', 'clicks': 0, 'history': []}
     runs = ROOT / 'runs'; runs.mkdir(exist_ok=True)
     bad = ended_phases(runs, Path(state['history'][0]['run']).name)[1] if state['phase'] == 'verified' and state['history'] else []
-    if not args.dry_run: popup_once(alert_for(version, manifest['application_version'], key, state, bad))
+    launch_epoch = time.time() - up
+    checked = check_sync(state, launch_epoch, time.time())
+    orphans, hung = checked or ({}, [])
+    if checked and not args.dry_run: save(statefile, state)
+    new = {d: v for d, v in orphans.items() if d not in state.get('finish_tried', [])}
+    if new and state['phase'] in ('verified', 'not_dispatched') and not args.dry_run:
+        (ROOT / 'FINISH-REQUEST.txt').write_text(''.join(f'{d} {v}\n' for d, v in new.items()))
+        state.setdefault('finish_tried', []).extend(new); state['phase'] = 'not_dispatched'; state['clicks'] = 0
+        state.setdefault('history_finish', []).append({'utc': utc(), 'docs': new}); save(statefile, state)
+    if args.dry_run and (orphans or hung): print(json.dumps({'finish': orphans, 'hung_in_this_process': hung}))
+    if not args.dry_run: popup_once(alert_for(version, manifest['application_version'], key, state, bad, hung))
     if state['phase'] == 'click_submitted':
         fresh = sorted(x.name for x in runs.iterdir() if x.is_dir() and x.name not in state['prior_runs'])
         if len(fresh) > 1: state['phase'] = 'ambiguous_native_receipts'; save(statefile, state); return
@@ -147,6 +212,8 @@ def main():
                     state['slow_reported'] = utc(); save(statefile, state)
                 return  # never click again while the request may be pending
             state['history'].append({'run': str(run), 'result': result, 'phases': phases, 'observed_utc': utc()})
+            if (ROOT / 'FINISH-REQUEST.txt').exists():
+                (ROOT / 'FINISH-REQUEST.txt').unlink(); state['finish_done_epoch'] = time.time()
             if result in ('retry_wait_transaction', 'retry_no_catalog_yet') and state['clicks'] < MAX_CLICKS:
                 state['phase'] = 'not_dispatched'; state['next_attempt_epoch'] = time.time() + RETRY_AFTER
             else:

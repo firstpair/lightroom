@@ -1,5 +1,6 @@
 {
   "state": "~/Pictures/Lightroom/lrc16-startup",
   "helper_root": "~/Pictures/Lightroom/lrc16-helper",
-  "helper_app": "~/Applications/Lightroom Performance Helper.app"
+  "helper_app": "~/Applications/Lightroom Performance Helper.app",
+  "catalog": "~/Pictures/Lightroom/My Catalog/My Catalog.lrcat"
 }

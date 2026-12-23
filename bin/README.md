@@ -110,6 +110,7 @@ Copy `lrc16_watcher.example.json` to `lrc16_watcher.private.json` (or set
 | `state` | Folder with `MANIFEST.json`, `AUTOMATION-AUTHORIZED.json`, `runs/` (receipts written by the installer) and `lifecycle/` (one state file per Classic process). The installer's `--run-root` must be this folder. |
 | `helper_root` | Folder where the helper app reads `HELPER-REQUEST.txt` and `Dispatch.applescript` and writes `HELPER-RESPONSE.txt`. |
 | `helper_app` | The helper app that has the Accessibility permission. |
+| `catalog` | The catalog the installer was built for. Only read: its Sync queue, at most every 5 minutes. |
 
 `MANIFEST.json` in the state folder lists `application_version` and a
 `sha256` map of absolute paths to hashes: this watcher, the Scripts-menu
@@ -142,10 +143,18 @@ watcher needs `plistlib`.
   Classic process after 3 answers. Other wait answers back off from 60 s to
   30 min and stop after 20 attempts.
 - Re-clicks after a clean expiry happen at most once an hour.
+- Every 5 minutes it reads the catalog's Sync queue (`AgPendingOzDocs`, read only) for rows in state
+  `updating`. It looks up when Lightroom started processing each one in
+  `~/Library/Logs/Adobe/Lightroom/LrClassicLogs/LrCatDownloadOperations.log`. If that was before this Classic
+  process launched and never ended, it writes the row to `<state>/FINISH-REQUEST.txt` and clicks once, and the
+  installer's `finish` phase hands the record back to Lightroom (once per record per process). If processing started
+  in this process and has not ended after 30 minutes, it shows a popup asking you to quit and reopen Classic; after the
+  restart it finishes the record.
 - It shows a popup when a Classic version is first seen (fixes applied, or
   not applied because the version is outside `application_version`), when a
-  run fails or gets no answer for 30 minutes, and when a fix turns itself off
-  after an error or a wrong answer. Each popup shows once, is recorded in
+  run fails or gets no answer for 30 minutes, when a fix turns itself off
+  after an error or a wrong answer, when Sync is stuck as described above, and when a record is still stuck after
+  the launcher asked Lightroom to finish it. Each popup shows once, is recorded in
   `<state>/popups.json`, and closes by itself after 10 minutes.
 
 ### Check and stop

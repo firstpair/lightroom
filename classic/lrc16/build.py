@@ -12,7 +12,7 @@ from lupa import lua51
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / 'server'
-REVISION = 'lrc16-apply-v3'
+REVISION = 'lrc16-apply-v4'
 ap = argparse.ArgumentParser()
 ap.add_argument('--catalog', required=True, help='absolute path of the .lrcat this installer may touch')
 ap.add_argument('--run-root', required=True, help='directory for run logs (runs/run-<time>/...)')
@@ -113,11 +113,15 @@ mapc = sub(mapc, " assert(db:firstRow(ownershipSQL).n == 9, 'TEMP objects not al
  " _G.lrc16MapBodyDone = true\nend)\n"
  "if not okTx and _G.lrc16MapBodyDone and db:firstRow(ownershipSQL).n == 9 then write('BODY_DONE_RELEASE_ERROR ' .. tostring(errTx)); okTx = true end\n")
 
-for name, b in (('trigger', trigger), ('point', point), ('mapcount', mapc)):
+# v4: fourth phase 'finish' hands records left 'updating' by an earlier Classic process back to
+# processDownloadComplete. The watcher (bin/lrc16_watcher.py) writes <run-root>/FINISH-REQUEST.txt; the UI reads it.
+finish = sub((SRC / 'finish.lua').read_text().rstrip('\n'), '__CATALOG__', luastr(CATALOG))
+for name, b in (('trigger', trigger), ('point', point), ('mapcount', mapc), ('finish', finish)):
     assert '[=====[' not in b and ']=====]' not in b and '[======[' not in b, name
 
 SERVER = f'''local request = ...
 local runRoot = __RUNROOT__
+local finishDocs = __FINISHDOCS__
 local now = import 'AgDate'.timeIntervalSinceReferenceDate
 local function summary(s) local f = io.open(runRoot .. '/native.txt', 'a'); if f then f:write(string.format('%.3f ', now()) .. s .. '\\n'); f:close() end end
 local chunks = {{
@@ -130,13 +134,16 @@ local chunks = {{
  {{ 'mapcount', [=====[
 {mapc}
 ]=====] }},
+ {{ 'finish', [=====[
+{finish}
+]=====] }},
 }}
 summary('ENTER {REVISION}')
 local all = true
 for _, c in ipairs(chunks) do
  local f, err = loadstring(c[2], 'lrc16-' .. c[1])
  local ok, res
- if f then ok, res = pcall(f, request, runRoot .. '/' .. c[1]) else ok, res = false, err end
+ if f then ok, res = pcall(f, request, runRoot .. '/' .. c[1], finishDocs) else ok, res = false, err end
  summary(string.format('PHASE %s ok=%s result=%s', c[1], tostring(ok), tostring(res)))
  if not ok then all = false end
 end
@@ -149,19 +156,42 @@ UI = f'''-- LrC 16.0: install the three verified runtime performance fixes ({REV
 -- 1 trigger: the two slow file TEMP triggers use SELECT +id_local (TEMP only, until Classic quits).
 -- 2 point: isImageIdTracked answered by one indexed row (reads only).
 -- 3 mapcount: incremental image->asset map and COUNT from a TEMP journal (reads + TEMP only).
+-- 4 finish: records an earlier Classic process left 'updating' go back to Lightroom's processDownloadComplete.
 -- Each phase is idempotent (already active/corrected = no change) and checks itself against Adobe's original.
 local lib = import 'AgLibrary'
 local now = import 'AgDate'.timeIntervalSinceReferenceDate
 local runRoot = {luastr(ROOT + '/runs/run-')} .. string.format('%.3f', now())
 local fu = import 'LrFileUtils'
-for _, d in ipairs({{ '', '/trigger', '/point', '/mapcount' }}) do fu.createAllDirectories(runRoot .. d) end
+for _, d in ipairs({{ '', '/trigger', '/point', '/mapcount', '/finish' }}) do fu.createAllDirectories(runRoot .. d) end
 local function uilog(s) local f = assert(io.open(runRoot .. '/UI.txt', 'a')); f:write(string.format('%.3f ', now()) .. s .. '\\n'); f:close() end
 local active = lib.getActiveCatalogPathIfAvailable()
 if active ~= {luastr(CATALOG)} then uilog('WRONG_CATALOG ' .. tostring(active)); return end
 if _G.lrc16ApplyRequest then uilog('PREVIOUS_REQUEST_PENDING'); return end
+-- Records to finish: FINISH-REQUEST.txt from the watcher, one 'ozDocId revId' per line. Drop any record that an
+-- ordinary processDownloadComplete request of this session still owns.
+local finish = {{}}
+local fr = io.open({luastr(ROOT + '/FINISH-REQUEST.txt')}, 'r')
+if fr then
+ local owned = {{}}
+ local owner = rawget(lib.activeServer(), '_serverHandle'); local map = owner and rawget(owner, 'requestMap')
+ if type(map) ~= 'table' then fr:close(); uilog('FINISH_SKIPPED no request map'); fr = nil
+ else
+  for _, q in pairs(map) do if type(q) == 'table' and rawget(q, 'message') == 'processDownloadComplete' then
+   local a = rawget(q, 'args'); if type(a) == 'table' and type(a[1]) == 'table' then for _, d in ipairs(a[1]) do owned[d] = true end end end end
+ end
+ if fr then
+  for line in fr:lines() do
+   local id, rev = line:match('^(%x+) (%x+)$')
+   if id and #id == 32 and not owned[id] then finish[#finish + 1] = string.format('{{id=%q,rev=%q}}', id, rev)
+   elseif id then uilog('FINISH_OWNED_BY_ORDINARY_REQUEST ' .. id) end
+  end
+  fr:close(); uilog('FINISH_REQUESTED ' .. #finish)
+ end
+end
 local code = [======[
 {SERVER}]======]
 code = code:gsub('__RUNROOT__', function() return string.format('%q', runRoot) end)
+code = code:gsub('__FINISHDOCS__', function() return '{{' .. table.concat(finish, ',') .. '}}' end)
 local handle
 handle = lib.activeServer():asapRequest{{
  namespace = 'AgServerUtils', message = 'runOnServer', args = {{ code }},
@@ -177,8 +207,8 @@ check = L.eval('function(s, n) local f, e = loadstring(s, n); if not f then erro
 check(UI, 'ui')
 inner = re.search(r'local code = \[======\[\n(.*?)\]======\]', UI, re.S).group(1)
 assert inner == SERVER
-check(inner.replace('__RUNROOT__', '"/tmp/x"'), 'server')
-for name, b in (('trigger', trigger), ('point', point), ('mapcount', mapc)):
+check(inner.replace('__RUNROOT__', '"/tmp/x"').replace('__FINISHDOCS__', '{}'), 'server')
+for name, b in (('trigger', trigger), ('point', point), ('mapcount', mapc), ('finish', finish)):
     check(b, name)
 out = Path(A.out)
 out.write_text(UI)
