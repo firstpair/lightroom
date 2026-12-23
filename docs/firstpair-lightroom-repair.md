@@ -398,6 +398,7 @@ cloud record for a photo that was already linked: Classic had just made a "Copy 
 hung row stays `updating`: Classic's launch-time reset only retries `error` rows.
 
 **Procedure.**
+
 1. Quit Classic normally and reopen it. Do not finish a row while the process that started it is still running:
    its step may still be pending.
 2. In the new process, hand the row back to Lightroom's own
