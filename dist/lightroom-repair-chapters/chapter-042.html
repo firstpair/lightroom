@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Recover exact C2PA auxiliary payloads</title>
+  <title>A receipt you can reuse</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,36 +53,38 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-043.html" accesskey="n" rel="next">Diagnose Cloud throughput and verify native query repairs</a>
+<span class="navlink-label">Next:</span> <a href="chapter-043.html" accesskey="n" rel="next">Recover exact C2PA auxiliary payloads</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-041.html" accesskey="p" rel="previous">A receipt you can reuse</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-041.html" accesskey="p" rel="previous">Start with supported performance maintenance</a>
 </span>
 </div>
 </nav>
-<h2 data-number="1.40" id="recover-exact-c2pa-auxiliary-payloads"><span
-class="header-section-number">1.40</span> Recover exact C2PA auxiliary
-payloads</h2>
-<p><strong>Symptom.</strong> A locally registered preview and cached
-settings can coexist with pending auxiliary downloads. Inspect the
-actual auxiliary type; content-authenticity payloads are distinct from
-editing masks.</p>
-<p><strong>Method.</strong> The optional <a
-href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/BIGTABLE-AUXILIARIES.md">BigTable
-extraction recipe</a> uses an isolated APFS copy of closed Classic
-storage, raw-byte read-only access, and exact requested digest/SHA/size
-checks. It exports payloads without changing Cloud’s catalog or cache.
-The recipe includes prerequisites, verification and undo.</p>
-<p><strong>Evidence and limits.</strong> One qualified recovery exported
-86 exact C2PA payloads and separately verified no-overwrite cache
-placement with settings bodies and revisions preserved. Native auxiliary
-adoption remained pending. This does not prove signature validity,
-offline editing or Sync completion. The public tool has synthetic
-extraction/APFS guard tests; native publication remains a separate
-step.</p>
-<p>Status examples include qualified observations through
-<strong>2026-10-21</strong>, not a claim that the entire catalog/cloud
-recovery is complete. Read the README for the current public
-implementation and release limits.</p>
+<h2 data-number="1.40" id="a-receipt-you-can-reuse"><span
+class="header-section-number">1.40</span> A receipt you can reuse</h2>
+<p>A useful result says: what was requested, which actual sources/owners
+were bound, what was submitted once, the genuine terminal, expected
+native changes, preserved records/bytes, independently observed outcome,
+closed resources, and remaining holds. A failed result belongs in the
+same chain.</p>
+<p>Worker capture cleanup must preserve that chain on ordinary failures
+too. The <code>CaptureFinalizer</code> component seals used sessions, or
+asks their producers to prove a never-used branch, and saves both
+inventories before closing the caller-owned directory descriptors once.
+An incomplete attempt retains its session and original failure; it
+cannot be relabeled unused. Reporting failure after acknowledged closure
+is recorded separately from ownership uncertainty. The parent must still
+audit every helper before worker reap and reservation release. This
+component does not start or settle processes, publish previews, or
+authorize release. Its fault controls and disposable journal checks
+qualify cleanup ordering, not a production publisher. Keep the old
+worker disabled until its composed lifecycle and inherited-resource
+checks pass; undo a source-only integration by retaining the previous
+worker and its receipts, never replaying a failed publication.</p>
+<p>Keep private run receipts locally. Public reports should replace user
+paths and catalog/cloud identifiers with role names and scoped counts.
+Publish your own source and synthetic controls; link primary
+documentation for supported product behavior. Do not redistribute
+decompiled proprietary bodies or signed credentials.</p>
 </body>
 </html>

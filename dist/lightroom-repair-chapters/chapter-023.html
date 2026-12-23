@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Separate Sync stages and counts</title>
+  <title>Unstick cloud uploads without rebuilding previews</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,51 +53,63 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-024.html" accesskey="n" rel="next">Verify a Smart Preview at the level you need</a>
+<span class="navlink-label">Next:</span> <a href="chapter-024.html" accesskey="n" rel="next">Separate Sync stages and counts</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-022.html" accesskey="p" rel="previous">Unstick cloud uploads without rebuilding previews</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-022.html" accesskey="p" rel="previous">Finish a Sync record left <code>updating</code></a>
 </span>
 </div>
 </nav>
-<h2 data-number="1.21" id="separate-sync-stages-and-counts"><span
-class="header-section-number">1.21</span> Separate Sync stages and
-counts</h2>
-<p><strong>Prerequisites.</strong> Define which photos, collections,
-revisions, and direction you are measuring. Keep UI counts, pending
-catalog mappings, downloader jobs, binary completion, and server
-evidence as separate populations.</p>
-<p><strong>Procedure.</strong> Use ordinary collection Sync activation.
-Adobe documents that Classic photos sync through synced collections or
-All Synced Photographs, and that Classic-to-cloud sends Smart Previews
-while cloud-to-Classic downloads originals. <a
-href="https://helpx.adobe.com/lightroom-classic/desktop/help/lightroom-mobile-desktop-features.html">Adobe:
-Sync setup</a>, <a
-href="https://helpx.adobe.com/lightroom-classic/desktop/technical-support/workflow-issues/sync-issues/sync-faq.html">Adobe:
-Sync FAQ</a>.</p>
-<p>For a batch, retain exact collection names, parents, and full
-existing-photo membership before enabling Sync. Record all five
-completion arguments when the installed command contract is
-<code>(self, context, descriptor, success, error)</code>. A returned
-command-spec is not a completion promise, and registering a listener
-after the event may not replay it.</p>
-<p><strong>Verify.</strong> Compare complete final collection IDs,
-names, parents and member IDs, then separate album mapping, still
-mapping, binary transfer and server acceptance. The retained batch
-checked 69 collections and 19,314 memberships; all album mappings became
-concrete while some still-image mappings remained pending. Its 283
-videos belonged to membership totals, not the still mapping denominator.
-This is finite native mapping evidence, not an independent Adobe-server
-binary acknowledgement or a global zero backlog.</p>
-<p><strong>Undo.</strong> Change Sync selection through Lightroom after
-considering its normal cloud effects. Keep the exact membership
-manifest; do not delete and recreate catalog records to make a counter
-look right.</p>
-<p><strong>Limits.</strong> Do not replay the completed
-68-new/one-preserved collection batch. A changing UI backlog can include
-different queue stages; subtracting two unrelated counters cannot
-identify completed uploads. A retry receipt must bind actual emitted
-revisions, because the native sequence is globally allocated rather than
-a per-document old-plus-one edit count.</p>
+<h2 data-number="1.21"
+id="unstick-cloud-uploads-without-rebuilding-previews"><span
+class="header-section-number">1.21</span> Unstick cloud uploads without
+rebuilding previews</h2>
+<p><strong>Prerequisites.</strong> A read-only view of the Sync store
+(<code>&lt;Catalog&gt; Sync.lrdata/&lt;cloud catalog id&gt;/Managed Catalog.mcat</code>
+and <code>.wfindex</code>, opened with <code>mode=ro</code>) and the
+list of stuck asset IDs. Decide each photo’s route from what you find
+there; the Sync count alone does not tell you.</p>
+<p><strong>Procedure.</strong> Try 1–5 photos per route first. <a
+href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/sync-recovery/README.md">classic/sync-recovery</a>
+generates each action.</p>
+<ol type="1">
+<li><strong>An error is recorded</strong> (for example 404
+<code>BinaryMissingError</code>): run stock <strong>clear errors and
+retry Sync</strong> on the listed IDs.</li>
+<li><strong>Still 404 after retry:</strong> the revision usually refers
+to a develop XMP the server never received. A no-op develop re-save
+makes Classic regenerate and upload the XMP, and re-send the proxy when
+its link is missing. The re-save nudges exposure by +0.01 and then
+restores the exact original value. Final settings are identical; each
+photo gains two history steps.</li>
+<li><strong>No error, but a proxy row sits in
+<code>needsBinaryUpload</code> with
+<code>fileMaybeOnOfflineVolume=1</code>:</strong> the record points to
+the volume where the catalog used to live, for example after copying it
+to another Mac. Run the read-only preflight. Re-register only rows whose
+local preview matches the cloud’s SHA, using the proxy-only
+<code>setOriginalAndProxyInfo</code> with
+<code>filePath</code>/<code>fileSize</code> left out. Native code hashes
+the existing file and records its current path.</li>
+</ol>
+<p>Do not rebuild Smart Previews to unstick an upload. A rebuilt preview
+has a new SHA, and Classic re-sends a proxy only when the local SHA
+equals the cloud’s <code>importSource.proxySHA256</code>.</p>
+<p><strong>Verify.</strong> For each photo:</p>
+<ul>
+<li>the error is cleared;</li>
+<li>the winning revision is listed in the server’s
+<code>revision_ids</code>;</li>
+<li>the photo has no <code>needsBinaryUpload</code> row.</li>
+</ul>
+<p>Read the generated log for each native callback.</p>
+<p><strong>Undo.</strong> Server-accepted revisions cannot be withdrawn.
+The re-save leaves identical final settings plus two history steps, and
+the proxy re-registration changes only the recorded path.</p>
+<p><strong>Limits.</strong> These calls use private modules, checked on
+Classic 16.0. Repointing already-synced records can create one
+metadata-only revision each, accepted by the server, with no binary
+sent. Previews whose local bytes differ from the cloud’s copy must not
+be repointed, because that would upload a replacement.</p>
 </body>
 </html>

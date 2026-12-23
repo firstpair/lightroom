@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Verify a Smart Preview at the level you need</title>
+  <title>Separate Sync stages and counts</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,51 +53,51 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-025.html" accesskey="n" rel="next">Isolate a stalled Smart Preview batch</a>
+<span class="navlink-label">Next:</span> <a href="chapter-025.html" accesskey="n" rel="next">Verify a Smart Preview at the level you need</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-023.html" accesskey="p" rel="previous">Separate Sync stages and counts</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-023.html" accesskey="p" rel="previous">Unstick cloud uploads without rebuilding previews</a>
 </span>
 </div>
 </nav>
-<h2 data-number="1.22"
-id="verify-a-smart-preview-at-the-level-you-need"><span
-class="header-section-number">1.22</span> Verify a Smart Preview at the
-level you need</h2>
-<p><strong>Prerequisites.</strong> Bind the exact existing image/file
-UUID and the literal native preview path. Collision suffixes can be
-legitimate; do not derive every path from a UUID formula. Preserve the
-preview and settings baseline.</p>
-<p><strong>Procedure.</strong> Use normal <strong>Build Smart
-Previews</strong> for admitted sources. Adobe describes Classic’s Smart
-Preview status below the Histogram and the ability to work with
-originals disconnected. <a
-href="https://helpx.adobe.com/lightroom-classic/desktop/viewing-photos/lightroom-smart-previews.html">Adobe:
-Smart Previews</a>.</p>
-<p>Then distinguish four checks: a nonempty file; a structurally
-decodable preview; a native application render; and editing with the
-required settings. A full tile decode is stronger than a header check,
-but does not demonstrate the application’s offline setting/profile
-behavior.</p>
-<p><strong>Verify.</strong> Bind decode results to current catalog IDs,
-native status, stable preview bytes and identities, and full decode
-scope. For offline render testing, use an explicit network and
-original-source denial boundary, observe the selected exact image at Fit
-and 100%, and compare settings afterward. Open read-access descriptors
-support a file-use observation; they are not kernel read traces.</p>
-<p>The retained reuse publication covers 473,531 asset bindings across
-471,373 physical previews. Two PENTAX K-7 legacy controls actually
-rendered offline at Fit and 100%. Both still requested Legacy Settings
-Update before editing; no Update, Reset, edit, or export was completed.
-These controls do not establish readiness of the whole preview
-cohort.</p>
-<p><strong>Undo.</strong> Retain the originals and prior preview state.
-Remove only an exact owned newly published cache entry when it is proven
-safe and no native operation still owns it; avoid deleting the whole
-preview family during recovery.</p>
-<p><strong>Limits.</strong> A preview cannot replace a missing
-full-resolution original for every purpose. Two legacy render controls
-do not establish modern external-XMP readiness or current Classic
-offline editing for the whole library.</p>
+<h2 data-number="1.22" id="separate-sync-stages-and-counts"><span
+class="header-section-number">1.22</span> Separate Sync stages and
+counts</h2>
+<p><strong>Prerequisites.</strong> Define which photos, collections,
+revisions, and direction you are measuring. Keep UI counts, pending
+catalog mappings, downloader jobs, binary completion, and server
+evidence as separate populations.</p>
+<p><strong>Procedure.</strong> Use ordinary collection Sync activation.
+Adobe documents that Classic photos sync through synced collections or
+All Synced Photographs, and that Classic-to-cloud sends Smart Previews
+while cloud-to-Classic downloads originals. <a
+href="https://helpx.adobe.com/lightroom-classic/desktop/help/lightroom-mobile-desktop-features.html">Adobe:
+Sync setup</a>, <a
+href="https://helpx.adobe.com/lightroom-classic/desktop/technical-support/workflow-issues/sync-issues/sync-faq.html">Adobe:
+Sync FAQ</a>.</p>
+<p>For a batch, retain exact collection names, parents, and full
+existing-photo membership before enabling Sync. Record all five
+completion arguments when the installed command contract is
+<code>(self, context, descriptor, success, error)</code>. A returned
+command-spec is not a completion promise, and registering a listener
+after the event may not replay it.</p>
+<p><strong>Verify.</strong> Compare complete final collection IDs,
+names, parents and member IDs, then separate album mapping, still
+mapping, binary transfer and server acceptance. The retained batch
+checked 69 collections and 19,314 memberships; all album mappings became
+concrete while some still-image mappings remained pending. Its 283
+videos belonged to membership totals, not the still mapping denominator.
+This is finite native mapping evidence, not an independent Adobe-server
+binary acknowledgement or a global zero backlog.</p>
+<p><strong>Undo.</strong> Change Sync selection through Lightroom after
+considering its normal cloud effects. Keep the exact membership
+manifest; do not delete and recreate catalog records to make a counter
+look right.</p>
+<p><strong>Limits.</strong> Do not replay the completed
+68-new/one-preserved collection batch. A changing UI backlog can include
+different queue stages; subtracting two unrelated counters cannot
+identify completed uploads. A retry receipt must bind actual emitted
+revisions, because the native sequence is globally allocated rather than
+a per-document old-plus-one edit count.</p>
 </body>
 </html>

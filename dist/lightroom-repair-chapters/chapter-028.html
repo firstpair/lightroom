@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Map and clone Classic previews into Cloud precisely</title>
+  <title>Reuse offline converter-built Smart Previews</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,62 +53,59 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-029.html" accesskey="n" rel="next">Register placed clones with Cloud’s own proxy loader</a>
+<span class="navlink-label">Next:</span> <a href="chapter-029.html" accesskey="n" rel="next">Map and clone Classic previews into Cloud precisely</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-027.html" accesskey="p" rel="previous">Reuse offline converter-built Smart Previews</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-027.html" accesskey="p" rel="previous">Keep a bulk preview build cooperative</a>
 </span>
 </div>
 </nav>
 <h2 data-number="1.26"
-id="map-and-clone-classic-previews-into-cloud-precisely"><span
-class="header-section-number">1.26</span> Map and clone Classic previews
-into Cloud precisely</h2>
-<p><strong>Prerequisites.</strong> Apps are normally closed for file
-publication. Bind each exact Classic image/file UUID to its current
-Cloud asset, requested native proxy SHA, literal native destination and
-settings/auxiliary facts. APFS source and destination placement must
-support cloning. Preserve the destination’s accepted prior bytes and
-metadata.</p>
-<p><strong>Procedure.</strong> Use a clone with an independent inode
-rather than a hard link: later writes can diverge while initial bytes
-remain equal. Keep a no-overwrite intent journal for new destinations.
-For existing cache entries, first prove their accepted whole-byte
-identity and preserve the old inode or a verified rollback before a
-separately authorized exchange. Retain the exact native path, including
-any collision suffix; UUID-only filename formulas can be wrong. A JPEG
-original can legitimately have a DNG proxy.</p>
-<p>The full 170-photo album control had current native proxy SHA
-equality for every Classic preview, 116 matching existing Cloud copies
-and 54 uncached entries. Settings were already local; there were no
-local originals or pending original downloads and no server master link.
-That specific gate supported preview-only work; generic Make Available
-Offline can have a different original-download scope.</p>
-<p><strong>Verify.</strong> Compare every source/destination SHA, stable
-identities and protected filesystem metadata, then check ordinary native
-adoption. The initial 170 invocation published 54 new entries but held
-before the first existing-file exchange over an OS-added provenance
-attribute. Its recovery explicitly retained that exact qualified
-attribute, preserved all other metadata, and processed only the
-untouched 116. The composite proves all 170 publications without forging
-a successful original invocation.</p>
-<p>A normal offline-album action did not immediately register the 54
-entries. A later consistent native roster proved all 170 local proxy
-paths/annotations, no proxy demand, local settings and offline marking.
-That stronger observation supersedes the earlier hold; it does not
-identify the exact adopting action or prove 170 independently traced
-offline renders.</p>
-<p>The larger publication independently audited 473,531 bindings.
-Publication, native recognition, rendered use and edit readiness remain
-separate acceptance steps.</p>
-<p><strong>Undo.</strong> Preserve prior Cloud entries and exact owned
-journals. Withdraw unused owned additions or reverse an authorized
-exchange only after native ownership and later work are accounted for. A
-cache clone is not a backup on another device, and adopting a file is
-not grounds to remove its original.</p>
-<p><strong>Limits.</strong> A missing expected proxy SHA needs a
-separately qualified identity route. The known-SHA recipe cannot
-silently admit that population. The two legacy tests below used such a
-narrower route and qualify only their tested class.</p>
+id="reuse-offline-converter-built-smart-previews"><span
+class="header-section-number">1.26</span> Reuse offline converter-built
+Smart Previews</h2>
+<p><strong>Prerequisites.</strong> Originals remain retained and stable.
+Pin the installed converter version and explicit output options. Use a
+fresh scratch destination and an exact source/output manifest; never
+accept the converter’s default destination if it could overwrite
+originals. The private cache layout and native preview-identity rules
+need separate current qualification.</p>
+<p><strong>Procedure.</strong> Adobe’s DNG Converter is a separate batch
+conversion tool; its normal documented purpose is conversion of camera
+raw files to DNG. <a
+href="https://helpx.adobe.com/camera-raw/desktop/dng-and-file-formats/adobe-dng-converter.html">Adobe:
+DNG Converter</a>. The reference experiment used version 17.2 to build
+fresh DNG 1.7, lossy JPEG XL previews with a 2,560-pixel long edge and
+no embedded preview. Its parallel-batch option used the observed ten-CPU
+queue; no numeric maximum-parallelism option was established.</p>
+<p>Treat those outputs as proposed previews, not replacement masters.
+Match the exact installed preview layout, required raw-image payload and
+identity fields, UUID/name binding and permissions before any
+no-overwrite cache placement. Normal SDK <strong>build Smart
+Previews</strong> remains the adoption/control step.</p>
+<p><strong>Verify.</strong> A 392-file finite batch created its outputs
+in 198.51 seconds, around 246 MB. Guarded cache placement followed by
+normal SDK preview building reported all 392 as already existing in 63
+seconds, with zero failures. Required hashes stayed unregistered in that
+experiment. Seven camera-family controls agreed on encoded native raw
+payload and both required identity digests; four were observed
+current-version creations and three older-version creations with
+unobserved creation steps.</p>
+<p>The 32-missing-plus-seven-control validator initially rejected
+Panasonic files because it selected the wrong image directory. Its
+qualified successor used the declared image role to distinguish
+full-resolution CFA data from auxiliary reduced linear raw data.
+Unknown/multiple full-resolution roles and a narrowly observed camera
+warning remained holds. There was no independent all-pixel decode of
+every output.</p>
+<p><strong>Undo.</strong> Retain scratch outputs, originals and the
+pre-publication cache manifest. Remove only proven owned, unused
+additions through a safe cache recovery after native requests close, or
+restore the protected cache family. Never replace an accepted original
+with a lossy preview.</p>
+<p><strong>Limits.</strong> This is a tested private reuse route, not a
+public Adobe cache-installation contract or a general batch command
+supplied by this starter. Successful adoption does not prove every
+camera, warning, profile, crop or encoded plane is interchangeable.</p>
 </body>
 </html>

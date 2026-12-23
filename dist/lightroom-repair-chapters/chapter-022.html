@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Unstick cloud uploads without rebuilding previews</title>
+  <title>Finish a Sync record left updating</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,63 +53,57 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-023.html" accesskey="n" rel="next">Separate Sync stages and counts</a>
+<span class="navlink-label">Next:</span> <a href="chapter-023.html" accesskey="n" rel="next">Unstick cloud uploads without rebuilding previews</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-021.html" accesskey="p" rel="previous">Apply the Classic 16.0 fixes after each launch</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-021.html" accesskey="p" rel="previous">Apply the Classic 16 fixes after each launch</a>
 </span>
 </div>
 </nav>
-<h2 data-number="1.20"
-id="unstick-cloud-uploads-without-rebuilding-previews"><span
-class="header-section-number">1.20</span> Unstick cloud uploads without
-rebuilding previews</h2>
-<p><strong>Prerequisites.</strong> A read-only view of the Sync store
-(<code>&lt;Catalog&gt; Sync.lrdata/&lt;cloud catalog id&gt;/Managed Catalog.mcat</code>
-and <code>.wfindex</code>, opened with <code>mode=ro</code>) and the
-list of stuck asset IDs. Decide each photo’s route from what you find
-there; the Sync count alone does not tell you.</p>
-<p><strong>Procedure.</strong> Try 1–5 photos per route first. <a
-href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/sync-recovery/README.md">classic/sync-recovery</a>
-generates each action.</p>
+<h2 data-number="1.20" id="finish-a-sync-record-left-updating"><span
+class="header-section-number">1.20</span> Finish a Sync record left
+<code>updating</code></h2>
+<p><strong>Symptom.</strong> Sync shows a few photos waiting and never
+moves. In <code>AgPendingOzDocs</code> one row is <code>updating</code>
+and the rest are <code>asset_ready</code>.
+<code>LrClassicLogs/LrCatDownloadOperations.log</code> has
+<code>starting processAssetReadyPayload &lt;id&gt;</code> for that row
+and no <code>Ending</code> line. Both times this happened on the
+reference catalog (16.0 and 16.1), the record was a second cloud record
+for a photo that was already linked: Classic had just made a “Copy 1”
+virtual copy and linked it.</p>
+<p><strong>Mechanism.</strong> The processing step never returns, so the
+records behind it wait. A restart releases them, but the hung row stays
+<code>updating</code>: Classic’s launch-time reset only retries
+<code>error</code> rows.</p>
+<p><strong>Procedure.</strong></p>
 <ol type="1">
-<li><strong>An error is recorded</strong> (for example 404
-<code>BinaryMissingError</code>): run stock <strong>clear errors and
-retry Sync</strong> on the listed IDs.</li>
-<li><strong>Still 404 after retry:</strong> the revision usually refers
-to a develop XMP the server never received. A no-op develop re-save
-makes Classic regenerate and upload the XMP, and re-send the proxy when
-its link is missing. The re-save nudges exposure by +0.01 and then
-restores the exact original value. Final settings are identical; each
-photo gains two history steps.</li>
-<li><strong>No error, but a proxy row sits in
-<code>needsBinaryUpload</code> with
-<code>fileMaybeOnOfflineVolume=1</code>:</strong> the record points to
-the volume where the catalog used to live, for example after copying it
-to another Mac. Run the read-only preflight. Re-register only rows whose
-local preview matches the cloud’s SHA, using the proxy-only
-<code>setOriginalAndProxyInfo</code> with
-<code>filePath</code>/<code>fileSize</code> left out. Native code hashes
-the existing file and records its current path.</li>
+<li>Quit Classic normally and reopen it. Do not finish a row while the
+process that started it is still running: its step may still be
+pending.</li>
+<li>In the new process, hand the row back to Lightroom’s own
+<code>LrCatDownloadOperations.processDownloadComplete(request, {ozDocId}, ozCatalogId, ozUserId)</code>.
+The <code>finish</code> phase in <a
+href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/lrc16/README.md">classic/lrc16</a>
+does this for rows listed in <code>FINISH-REQUEST.txt</code>, after
+checking each is still <code>updating</code> with the same
+<code>revId</code>, is linked to exactly one image, and is not held by
+an ordinary request. <code>bin/lrc16_watcher.py</code> writes that list
+itself for rows whose processing started before the current launch. For
+a row hung in the running process, it shows a popup after 30 minutes
+asking you to restart.</li>
 </ol>
-<p>Do not rebuild Smart Previews to unstick an upload. A rebuilt preview
-has a new SHA, and Classic re-sends a proxy only when the local SHA
-equals the cloud’s <code>importSource.proxySHA256</code>.</p>
-<p><strong>Verify.</strong> For each photo:</p>
-<ul>
-<li>the error is cleared;</li>
-<li>the winning revision is listed in the server’s
-<code>revision_ids</code>;</li>
-<li>the photo has no <code>needsBinaryUpload</code> row.</li>
-</ul>
-<p>Read the generated log for each native callback.</p>
-<p><strong>Undo.</strong> Server-accepted revisions cannot be withdrawn.
-The re-save leaves identical final settings plus two history steps, and
-the proxy re-registration changes only the recorded path.</p>
-<p><strong>Limits.</strong> These calls use private modules, checked on
-Classic 16.0. Repointing already-synced records can create one
-metadata-only revision each, accepted by the server, with no binary
-sent. Previews whose local bytes differ from the cloud’s copy must not
-be repointed, because that would upload a replacement.</p>
+<p><strong>Verify.</strong> The log shows a new
+<code>starting</code>/<code>Ending processAssetReadyPayload</code> pair
+for the row, the row is gone from <code>AgPendingOzDocs</code>, and its
+link (to the copy) is unchanged. On the reference catalog this took
+under a second, and the queue was empty afterwards.</p>
+<p><strong>Undo.</strong> Nothing of our own is written; Lightroom
+performs its normal completion.</p>
+<p><strong>Limits.</strong> Seen and fixed twice. The cause of the hang
+is not known; see <a
+href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/docs/ADOBE-ENGINEERS.md">For
+Adobe engineers</a>, item 4. A row that is not linked to exactly one
+image is held and reported, not finished.</p>
 </body>
 </html>

@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>A receipt you can reuse</title>
+  <title>Start with supported performance maintenance</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,38 +53,28 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-042.html" accesskey="n" rel="next">Recover exact C2PA auxiliary payloads</a>
+<span class="navlink-label">Next:</span> <a href="chapter-042.html" accesskey="n" rel="next">A receipt you can reuse</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-040.html" accesskey="p" rel="previous">Start with supported performance maintenance</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-040.html" accesskey="p" rel="previous">Reconcile catalog, XMP, ratings and dates</a>
 </span>
 </div>
 </nav>
-<h2 data-number="1.39" id="a-receipt-you-can-reuse"><span
-class="header-section-number">1.39</span> A receipt you can reuse</h2>
-<p>A useful result says: what was requested, which actual sources/owners
-were bound, what was submitted once, the genuine terminal, expected
-native changes, preserved records/bytes, independently observed outcome,
-closed resources, and remaining holds. A failed result belongs in the
-same chain.</p>
-<p>Worker capture cleanup must preserve that chain on ordinary failures
-too. The <code>CaptureFinalizer</code> component seals used sessions, or
-asks their producers to prove a never-used branch, and saves both
-inventories before closing the caller-owned directory descriptors once.
-An incomplete attempt retains its session and original failure; it
-cannot be relabeled unused. Reporting failure after acknowledged closure
-is recorded separately from ownership uncertainty. The parent must still
-audit every helper before worker reap and reservation release. This
-component does not start or settle processes, publish previews, or
-authorize release. Its fault controls and disposable journal checks
-qualify cleanup ordering, not a production publisher. Keep the old
-worker disabled until its composed lifecycle and inherited-resource
-checks pass; undo a source-only integration by retaining the previous
-worker and its receipts, never replaying a failed publication.</p>
-<p>Keep private run receipts locally. Public reports should replace user
-paths and catalog/cloud identifiers with role names and scoped counts.
-Publish your own source and synthetic controls; link primary
-documentation for supported product behavior. Do not redistribute
-decompiled proprietary bodies or signed credentials.</p>
+<h2 data-number="1.39"
+id="start-with-supported-performance-maintenance"><span
+class="header-section-number">1.39</span> Start with supported
+performance maintenance</h2>
+<p>For ordinary performance trouble, begin with Adobe’s guidance:
+adequate free space, catalog/previews on appropriate fast storage,
+intentional preview sizes, catalog optimization, and the relevant cache
+and Sync settings. Keep previews available during recovery rather than
+deleting them reflexively. <a
+href="https://helpx.adobe.com/lightroom-classic/desktop/technical-support/performance-guidelines/optimize-performance-lightroom.html">Adobe:
+optimize performance</a>.</p>
+<p>The advanced recipes above answer observed mechanisms that routine
+maintenance did not explain. They are useful only when exact current
+evidence qualifies the mechanism. A measured API body, copy benchmark,
+native mapping transition, file publication, and server completion are
+different results. Report the one you actually verified.</p>
 </body>
 </html>

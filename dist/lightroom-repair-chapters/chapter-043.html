@@ -5,10 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Diagnose Cloud throughput and verify native query
-repairs</title>
+  <title>Recover exact C2PA auxiliary payloads</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -17,6 +16,12 @@ repairs</title>
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -48,42 +53,36 @@ repairs</title>
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-044.html" accesskey="n" rel="next">Re-add Cloud indexes at every launch without disturbing the app</a>
+<span class="navlink-label">Next:</span> <a href="chapter-044.html" accesskey="n" rel="next">Diagnose Cloud throughput and verify native query repairs</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-042.html" accesskey="p" rel="previous">Recover exact C2PA auxiliary payloads</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-042.html" accesskey="p" rel="previous">A receipt you can reuse</a>
 </span>
 </div>
 </nav>
-<h2 data-number="1.41"
-id="diagnose-cloud-throughput-and-verify-native-query-repairs"><span
-class="header-section-number">1.41</span> Diagnose Cloud throughput and
-verify native query repairs</h2>
-<p>Use <a
-href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/CLOUD-PERFORMANCE-DIAGNOSIS.md">Cloud
-performance diagnosis</a> to separate preview scheduler capacity, actual
-HTTP cost limits and database work. Four covering indexes and genuine
-status-table statistics have now been installed through the native
-writer in the reference Cloud 9.6 session. Exact typed query results,
-schema scope and closed resources were verified; actual application
-plans confirm the photo-ID route. Representative native SQL checks
-improved from seconds to milliseconds, with write-cost and cache-state
-limits documented.</p>
-<p>One private startup renewal has now completed after a normal restart,
-with native commit/close and restoration of its own temporary pause. Its
-first held attempt remains preserved; future-launch reliability and
-public Cloud automation remain separate. A budget-twenty HTTP trial
-produced ten simultaneous cost-two tasks, but its longer observed
-download rate stayed near the earlier baseline (about 45 versus 44
-previews/minute). More concurrency did not establish a material
-sustained speedup. Preserve pending requests, stop new admissions before
-a maintenance pause, retain rollback copies and do not confuse a faster
-query or returned proxy with complete Classic/cloud Sync.</p>
-<p><strong>Correction (2026-10-21).</strong> That native-writer renewal
-held one write transaction for about 40 seconds. Cloud’s own index
-writers give up after about 5 seconds, so they logged hundreds of
-“database is locked” errors, and the grid, loupe filmstrip and trash
-views stopped updating until restart. No data was damaged, but don’t use
-that method. The next recipe replaces it.</p>
+<h2 data-number="1.41" id="recover-exact-c2pa-auxiliary-payloads"><span
+class="header-section-number">1.41</span> Recover exact C2PA auxiliary
+payloads</h2>
+<p><strong>Symptom.</strong> A locally registered preview and cached
+settings can coexist with pending auxiliary downloads. Inspect the
+actual auxiliary type; content-authenticity payloads are distinct from
+editing masks.</p>
+<p><strong>Method.</strong> The optional <a
+href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/BIGTABLE-AUXILIARIES.md">BigTable
+extraction recipe</a> uses an isolated APFS copy of closed Classic
+storage, raw-byte read-only access, and exact requested digest/SHA/size
+checks. It exports payloads without changing Cloud’s catalog or cache.
+The recipe includes prerequisites, verification and undo.</p>
+<p><strong>Evidence and limits.</strong> One qualified recovery exported
+86 exact C2PA payloads and separately verified no-overwrite cache
+placement with settings bodies and revisions preserved. Native auxiliary
+adoption remained pending. This does not prove signature validity,
+offline editing or Sync completion. The public tool has synthetic
+extraction/APFS guard tests; native publication remains a separate
+step.</p>
+<p>Status examples include qualified observations through
+<strong>2026-10-21</strong>, not a claim that the entire catalog/cloud
+recovery is complete. Read the README for the current public
+implementation and release limits.</p>
 </body>
 </html>

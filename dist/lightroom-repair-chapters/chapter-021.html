@@ -5,9 +5,9 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Apply the Classic 16.0 fixes after each launch</title>
+  <title>Apply the Classic 16 fixes after each launch</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +16,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,7 +53,7 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-022.html" accesskey="n" rel="next">Unstick cloud uploads without rebuilding previews</a>
+<span class="navlink-label">Next:</span> <a href="chapter-022.html" accesskey="n" rel="next">Finish a Sync record left <code>updating</code></a>
 </span>
 <span class="navlink">
 <span class="navlink-label">Previous:</span> <a href="chapter-020.html" accesskey="p" rel="previous">Renew bounded fixes after launch</a>
@@ -55,12 +61,12 @@
 </div>
 </nav>
 <h2 data-number="1.19"
-id="apply-the-classic-16.0-fixes-after-each-launch"><span
-class="header-section-number">1.19</span> Apply the Classic 16.0 fixes
+id="apply-the-classic-16-fixes-after-each-launch"><span
+class="header-section-number">1.19</span> Apply the Classic 16 fixes
 after each launch</h2>
-<p><strong>Prerequisites.</strong> Lightroom Classic 16.0 and a recent
-catalog backup. The fixes touch only TEMP objects and the running
-process, but take the backup anyway.</p>
+<p><strong>Prerequisites.</strong> Lightroom Classic 16.0 or later 16.x
+and a recent catalog backup. The fixes touch only TEMP objects and the
+running process, but take the backup anyway.</p>
 <p><strong>Symptom.</strong> After updating to 16.0, folder moves leave
 folders marked missing or missing from the panel until restart, new
 collections don’t appear, Smart Previews stop building, and Classic sits
@@ -73,7 +79,7 @@ profile of every Main database call showed two kinds of work:</p>
 every asset-ID change, which Sync keeps making even while paused.</li>
 </ul>
 <p><strong>Procedure.</strong> Build the action with <a
-href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/lrc16/README.md">classic/lrc16</a>
+href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/lrc16/README.md">classic/lrc16</a>
 for your catalog path, restart Classic once so the Scripts menu lists
 it, then run it after every launch. It installs:</p>
 <ul>
@@ -81,6 +87,11 @@ it, then run it after every launch. It installs:</p>
 <li>the indexed <code>isImageIdTracked</code> lookup;</li>
 <li>the incremental map/count with C copies.</li>
 </ul>
+<p>To run it automatically, use <a
+href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/bin/README.md">bin/lrc16_watcher.py</a>
+from a LaunchAgent. It clicks the action once per Classic process, again
+after a fix ends cleanly at its time bound, and shows a popup the first
+time it sees a new Classic version and whenever a run fails.</p>
 <p><strong>Verify.</strong> Read <code>native.txt</code> in the run
 directory. Each phase reports <code>true</code>,
 <code>ALREADY_ACTIVE</code> or why it changed nothing. On the trigger
@@ -100,7 +111,8 @@ original;</li>
 </ul>
 <p><strong>Undo.</strong> Quit Classic.</p>
 <p><strong>Limits.</strong> Runtime-only: every launch needs a new run.
-Checked on 16.0 only; any other version fails closed on the SQL text
-check.</p>
+Checked natively on 16.0, 16.0.1 and 16.1. A version whose trigger SQL
+differs fails closed on the SQL text check; the watcher accepts any 16.x
+and leaves the decision to that check.</p>
 </body>
 </html>

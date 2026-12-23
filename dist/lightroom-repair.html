@@ -2,15 +2,21 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
   <title>FirstPair Lightroom Repair</title>
   <style>
 
 span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
 div.columns{display: flex; gap: 1.5em;}
 div.column{flex: auto;}
 @media screen {
@@ -57,7 +63,7 @@ padding: 0 4px; width: 4em;
 color: #aaaaaa;
 }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
 { }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -112,7 +118,7 @@ img { max-width: 100%; height: auto; }
 <p class="subtitle">A practical cookbook for catalogs, previews and
 Sync</p>
 <p class="author">FirstPair contributors</p>
-<p class="date">2026-11-17</p>
+<p class="date">2026-12-23</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -153,56 +159,58 @@ metadata work through its owner</a></li>
 download workers</a></li>
 <li><a href="#renew-bounded-fixes-after-launch" id="toc-renew-bounded-fixes-after-launch"><span class="toc-section-number">1.18</span> Renew bounded fixes after
 launch</a></li>
-<li><a href="#apply-the-classic-16.0-fixes-after-each-launch" id="toc-apply-the-classic-16.0-fixes-after-each-launch"><span class="toc-section-number">1.19</span> Apply the Classic 16.0 fixes
-after each launch</a></li>
-<li><a href="#unstick-cloud-uploads-without-rebuilding-previews" id="toc-unstick-cloud-uploads-without-rebuilding-previews"><span class="toc-section-number">1.20</span> Unstick cloud uploads without
+<li><a href="#apply-the-classic-16-fixes-after-each-launch" id="toc-apply-the-classic-16-fixes-after-each-launch"><span class="toc-section-number">1.19</span> Apply the Classic 16 fixes after
+each launch</a></li>
+<li><a href="#finish-a-sync-record-left-updating" id="toc-finish-a-sync-record-left-updating"><span class="toc-section-number">1.20</span> Finish a Sync record left
+<code>updating</code></a></li>
+<li><a href="#unstick-cloud-uploads-without-rebuilding-previews" id="toc-unstick-cloud-uploads-without-rebuilding-previews"><span class="toc-section-number">1.21</span> Unstick cloud uploads without
 rebuilding previews</a></li>
-<li><a href="#separate-sync-stages-and-counts" id="toc-separate-sync-stages-and-counts"><span class="toc-section-number">1.21</span> Separate Sync stages and
+<li><a href="#separate-sync-stages-and-counts" id="toc-separate-sync-stages-and-counts"><span class="toc-section-number">1.22</span> Separate Sync stages and
 counts</a></li>
-<li><a href="#verify-a-smart-preview-at-the-level-you-need" id="toc-verify-a-smart-preview-at-the-level-you-need"><span class="toc-section-number">1.22</span> Verify a Smart Preview at the
+<li><a href="#verify-a-smart-preview-at-the-level-you-need" id="toc-verify-a-smart-preview-at-the-level-you-need"><span class="toc-section-number">1.23</span> Verify a Smart Preview at the
 level you need</a></li>
-<li><a href="#isolate-a-stalled-smart-preview-batch" id="toc-isolate-a-stalled-smart-preview-batch"><span class="toc-section-number">1.23</span> Isolate a stalled Smart Preview
+<li><a href="#isolate-a-stalled-smart-preview-batch" id="toc-isolate-a-stalled-smart-preview-batch"><span class="toc-section-number">1.24</span> Isolate a stalled Smart Preview
 batch</a></li>
-<li><a href="#keep-a-bulk-preview-build-cooperative" id="toc-keep-a-bulk-preview-build-cooperative"><span class="toc-section-number">1.24</span> Keep a bulk preview build
+<li><a href="#keep-a-bulk-preview-build-cooperative" id="toc-keep-a-bulk-preview-build-cooperative"><span class="toc-section-number">1.25</span> Keep a bulk preview build
 cooperative</a></li>
-<li><a href="#reuse-offline-converter-built-smart-previews" id="toc-reuse-offline-converter-built-smart-previews"><span class="toc-section-number">1.25</span> Reuse offline converter-built
+<li><a href="#reuse-offline-converter-built-smart-previews" id="toc-reuse-offline-converter-built-smart-previews"><span class="toc-section-number">1.26</span> Reuse offline converter-built
 Smart Previews</a></li>
-<li><a href="#map-and-clone-classic-previews-into-cloud-precisely" id="toc-map-and-clone-classic-previews-into-cloud-precisely"><span class="toc-section-number">1.26</span> Map and clone Classic previews
+<li><a href="#map-and-clone-classic-previews-into-cloud-precisely" id="toc-map-and-clone-classic-previews-into-cloud-precisely"><span class="toc-section-number">1.27</span> Map and clone Classic previews
 into Cloud precisely</a></li>
-<li><a href="#register-placed-clones-with-clouds-own-proxy-loader" id="toc-register-placed-clones-with-clouds-own-proxy-loader"><span class="toc-section-number">1.27</span> Register placed clones with
+<li><a href="#register-placed-clones-with-clouds-own-proxy-loader" id="toc-register-placed-clones-with-clouds-own-proxy-loader"><span class="toc-section-number">1.28</span> Register placed clones with
 Cloud’s own proxy loader</a></li>
-<li><a href="#test-offline-rendering-and-editing-without-overstating-undo" id="toc-test-offline-rendering-and-editing-without-overstating-undo"><span class="toc-section-number">1.28</span> Test offline rendering and
+<li><a href="#test-offline-rendering-and-editing-without-overstating-undo" id="toc-test-offline-rendering-and-editing-without-overstating-undo"><span class="toc-section-number">1.29</span> Test offline rendering and
 editing without overstating Undo</a></li>
-<li><a href="#recover-exact-settings-without-resetting-edits" id="toc-recover-exact-settings-without-resetting-edits"><span class="toc-section-number">1.29</span> Recover exact settings without
+<li><a href="#recover-exact-settings-without-resetting-edits" id="toc-recover-exact-settings-without-resetting-edits"><span class="toc-section-number">1.30</span> Recover exact settings without
 resetting edits</a></li>
-<li><a href="#recover-a-selected-proxy-missing-upload" id="toc-recover-a-selected-proxy-missing-upload"><span class="toc-section-number">1.30</span> Recover a selected proxy-missing
+<li><a href="#recover-a-selected-proxy-missing-upload" id="toc-recover-a-selected-proxy-missing-upload"><span class="toc-section-number">1.31</span> Recover a selected proxy-missing
 upload</a></li>
-<li><a href="#recover-verification-after-a-successful-native-action" id="toc-recover-verification-after-a-successful-native-action"><span class="toc-section-number">1.31</span> Recover verification after a
+<li><a href="#recover-verification-after-a-successful-native-action" id="toc-recover-verification-after-a-successful-native-action"><span class="toc-section-number">1.32</span> Recover verification after a
 successful native action</a></li>
-<li><a href="#classify-identity-before-merging-or-deleting" id="toc-classify-identity-before-merging-or-deleting"><span class="toc-section-number">1.32</span> Classify identity before merging
+<li><a href="#classify-identity-before-merging-or-deleting" id="toc-classify-identity-before-merging-or-deleting"><span class="toc-section-number">1.33</span> Classify identity before merging
 or deleting</a></li>
-<li><a href="#route-native-fingerprints-by-format" id="toc-route-native-fingerprints-by-format"><span class="toc-section-number">1.33</span> Route native fingerprints by
+<li><a href="#route-native-fingerprints-by-format" id="toc-route-native-fingerprints-by-format"><span class="toc-section-number">1.34</span> Route native fingerprints by
 format</a></li>
-<li><a href="#prove-a-backup-holds-every-photo-before-deleting-it" id="toc-prove-a-backup-holds-every-photo-before-deleting-it"><span class="toc-section-number">1.34</span> Prove a backup holds every photo
+<li><a href="#prove-a-backup-holds-every-photo-before-deleting-it" id="toc-prove-a-backup-holds-every-photo-before-deleting-it"><span class="toc-section-number">1.35</span> Prove a backup holds every photo
 before deleting it</a></li>
-<li><a href="#replace-a-damaged-original-with-its-intact-conversion" id="toc-replace-a-damaged-original-with-its-intact-conversion"><span class="toc-section-number">1.35</span> Replace a damaged original with
+<li><a href="#replace-a-damaged-original-with-its-intact-conversion" id="toc-replace-a-damaged-original-with-its-intact-conversion"><span class="toc-section-number">1.36</span> Replace a damaged original with
 its intact conversion</a></li>
-<li><a href="#browse-and-rate-with-the-originals-offline" id="toc-browse-and-rate-with-the-originals-offline"><span class="toc-section-number">1.36</span> Browse and rate with the
+<li><a href="#browse-and-rate-with-the-originals-offline" id="toc-browse-and-rate-with-the-originals-offline"><span class="toc-section-number">1.37</span> Browse and rate with the
 originals offline</a></li>
-<li><a href="#reconcile-catalog-xmp-ratings-and-dates" id="toc-reconcile-catalog-xmp-ratings-and-dates"><span class="toc-section-number">1.37</span> Reconcile catalog, XMP, ratings
+<li><a href="#reconcile-catalog-xmp-ratings-and-dates" id="toc-reconcile-catalog-xmp-ratings-and-dates"><span class="toc-section-number">1.38</span> Reconcile catalog, XMP, ratings
 and dates</a></li>
-<li><a href="#start-with-supported-performance-maintenance" id="toc-start-with-supported-performance-maintenance"><span class="toc-section-number">1.38</span> Start with supported performance
+<li><a href="#start-with-supported-performance-maintenance" id="toc-start-with-supported-performance-maintenance"><span class="toc-section-number">1.39</span> Start with supported performance
 maintenance</a></li>
-<li><a href="#a-receipt-you-can-reuse" id="toc-a-receipt-you-can-reuse"><span class="toc-section-number">1.39</span> A receipt you can reuse</a></li>
-<li><a href="#recover-exact-c2pa-auxiliary-payloads" id="toc-recover-exact-c2pa-auxiliary-payloads"><span class="toc-section-number">1.40</span> Recover exact C2PA auxiliary
+<li><a href="#a-receipt-you-can-reuse" id="toc-a-receipt-you-can-reuse"><span class="toc-section-number">1.40</span> A receipt you can reuse</a></li>
+<li><a href="#recover-exact-c2pa-auxiliary-payloads" id="toc-recover-exact-c2pa-auxiliary-payloads"><span class="toc-section-number">1.41</span> Recover exact C2PA auxiliary
 payloads</a></li>
-<li><a href="#diagnose-cloud-throughput-and-verify-native-query-repairs" id="toc-diagnose-cloud-throughput-and-verify-native-query-repairs"><span class="toc-section-number">1.41</span> Diagnose Cloud throughput and
+<li><a href="#diagnose-cloud-throughput-and-verify-native-query-repairs" id="toc-diagnose-cloud-throughput-and-verify-native-query-repairs"><span class="toc-section-number">1.42</span> Diagnose Cloud throughput and
 verify native query repairs</a></li>
-<li><a href="#re-add-cloud-indexes-at-every-launch-without-disturbing-the-app" id="toc-re-add-cloud-indexes-at-every-launch-without-disturbing-the-app"><span class="toc-section-number">1.42</span> Re-add Cloud indexes at every
+<li><a href="#re-add-cloud-indexes-at-every-launch-without-disturbing-the-app" id="toc-re-add-cloud-indexes-at-every-launch-without-disturbing-the-app"><span class="toc-section-number">1.43</span> Re-add Cloud indexes at every
 launch without disturbing the app</a></li>
-<li><a href="#download-every-cloud-smart-preview-through-outages" id="toc-download-every-cloud-smart-preview-through-outages"><span class="toc-section-number">1.43</span> Download every Cloud Smart
+<li><a href="#download-every-cloud-smart-preview-through-outages" id="toc-download-every-cloud-smart-preview-through-outages"><span class="toc-section-number">1.44</span> Download every Cloud Smart
 Preview through outages</a></li>
-<li><a href="#explain-a-cloud-sync-indicator-that-never-settles" id="toc-explain-a-cloud-sync-indicator-that-never-settles"><span class="toc-section-number">1.44</span> Explain a Cloud Sync indicator
+<li><a href="#explain-a-cloud-sync-indicator-that-never-settles" id="toc-explain-a-cloud-sync-indicator-that-never-settles"><span class="toc-section-number">1.45</span> Explain a Cloud Sync indicator
 that never settles</a></li>
 </ul></li>
 </ul>
@@ -216,11 +224,11 @@ Dome, photographs, a cloud and a catalog</figcaption>
 <p>This cookbook explains repairs and diagnostic methods developed while
 recovering a large Lightroom Classic catalog and its Lightroom cloud
 state. It is organized by the problem you have, with prerequisites,
-verification, and an exit path for each recipe. Start with <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/README.md">the
+verification, and an exit path for each recipe. Start with <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/README.md">the
 repository README</a> for the available commands and supported
 configuration.</p>
 <p>The reference environment was macOS on Apple silicon, Lightroom
-Classic 15.6 and then 16.0, and Lightroom desktop 9.6 and 10.0.
+Classic 15.6 and then 16.0–16.1, and Lightroom desktop 9.6 and 10.0.
 Application internals, database schemas, and native request contracts
 are version dependent. The public package contains our own configurable
 helpers; a successful private control does not qualify a different app
@@ -351,7 +359,7 @@ admission roster</td>
 </table>
 <h2 data-number="1.2" id="which-parts-are-supplied-as-code"><span class="header-section-number">1.2</span> Which parts are supplied as
 code</h2>
-<p>The <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/README.md">README</a>
+<p>The <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/README.md">README</a>
 describes the current executable package. It contains our own
 installation/verification CLI, native performance adapters, synthetic
 controls, codecs and lifecycle helper under the MIT license. It imports
@@ -372,8 +380,8 @@ those Adobe modules are not redistributed.</p>
 <tr>
 <td>Bounded map/count reuse, isolated C copying, point tracking, paired
 map transport, date equivalence and startup renewal</td>
-<td>Configurable source in <a href="https://github.com/firstpair/lightroom/tree/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/templates/runtime">templates/runtime</a>
-and <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/scripts/manage.py">scripts/manage.py</a>;
+<td>Configurable source in <a href="https://github.com/firstpair/lightroom/tree/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/templates/runtime">templates/runtime</a>
+and <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/scripts/manage.py">scripts/manage.py</a>;
 fresh manual native qualification required</td>
 </tr>
 <tr>
@@ -383,26 +391,27 @@ index</td>
 default</strong></td>
 </tr>
 <tr>
-<td>Classic 16.0 trigger affinity, point lookup and incremental
-map/count</td>
-<td><a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/lrc16/README.md">classic/lrc16</a>:
+<td>Classic 16.x trigger affinity, point lookup, incremental map/count,
+and finishing Sync records left <code>updating</code></td>
+<td><a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/lrc16/README.md">classic/lrc16</a>:
 one generated Scripts-menu action, run natively on the reference
-catalog</td>
+catalog; <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/bin/README.md">bin/lrc16_watcher.py</a>
+reapplies it after each launch</td>
 </tr>
 <tr>
 <td>Stuck upload recovery (retry, develop re-save, preview
 re-registration)</td>
-<td><a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/sync-recovery/README.md">classic/sync-recovery</a>:
+<td><a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/sync-recovery/README.md">classic/sync-recovery</a>:
 read-only preflight plus generated per-list actions</td>
 </tr>
 <tr>
 <td>Durable product fixes for Adobe</td>
-<td><a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/docs/ADOBE-ENGINEERS.md">For
+<td><a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/docs/ADOBE-ENGINEERS.md">For
 Adobe engineers</a></td>
 </tr>
 <tr>
 <td>Destination-folder admission</td>
-<td><a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/examples/folder_resolver.lua">An
+<td><a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/examples/folder_resolver.lua">An
 authored example adapter</a>, requiring independent preservation
 admission; it is not automatically dispatched</td>
 </tr>
@@ -1186,11 +1195,11 @@ expression index is a schema change. Reapplication after launch is not
 an object surviving quit, an indefinite lifetime guarantee, or a
 benchmark of sustained throughput. An app update or changed dependency
 must fail the pin gate and require a fresh qualification.</p>
-<h2 data-number="1.19" id="apply-the-classic-16.0-fixes-after-each-launch"><span class="header-section-number">1.19</span> Apply the Classic 16.0 fixes
+<h2 data-number="1.19" id="apply-the-classic-16-fixes-after-each-launch"><span class="header-section-number">1.19</span> Apply the Classic 16 fixes
 after each launch</h2>
-<p><strong>Prerequisites.</strong> Lightroom Classic 16.0 and a recent
-catalog backup. The fixes touch only TEMP objects and the running
-process, but take the backup anyway.</p>
+<p><strong>Prerequisites.</strong> Lightroom Classic 16.0 or later 16.x
+and a recent catalog backup. The fixes touch only TEMP objects and the
+running process, but take the backup anyway.</p>
 <p><strong>Symptom.</strong> After updating to 16.0, folder moves leave
 folders marked missing or missing from the panel until restart, new
 collections don’t appear, Smart Previews stop building, and Classic sits
@@ -1202,7 +1211,7 @@ profile of every Main database call showed two kinds of work:</p>
 <li>full image→cloud-asset map and <code>COUNT(*)</code> rebuilds on
 every asset-ID change, which Sync keeps making even while paused.</li>
 </ul>
-<p><strong>Procedure.</strong> Build the action with <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/lrc16/README.md">classic/lrc16</a>
+<p><strong>Procedure.</strong> Build the action with <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/lrc16/README.md">classic/lrc16</a>
 for your catalog path, restart Classic once so the Scripts menu lists
 it, then run it after every launch. It installs:</p>
 <ul>
@@ -1210,6 +1219,10 @@ it, then run it after every launch. It installs:</p>
 <li>the indexed <code>isImageIdTracked</code> lookup;</li>
 <li>the incremental map/count with C copies.</li>
 </ul>
+<p>To run it automatically, use <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/bin/README.md">bin/lrc16_watcher.py</a>
+from a LaunchAgent. It clicks the action once per Classic process, again
+after a fix ends cleanly at its time bound, and shows a popup the first
+time it sees a new Classic version and whenever a run fails.</p>
 <p><strong>Verify.</strong> Read <code>native.txt</code> in the run
 directory. Each phase reports <code>true</code>,
 <code>ALREADY_ACTIVE</code> or why it changed nothing. On the trigger
@@ -1229,16 +1242,59 @@ original;</li>
 </ul>
 <p><strong>Undo.</strong> Quit Classic.</p>
 <p><strong>Limits.</strong> Runtime-only: every launch needs a new run.
-Checked on 16.0 only; any other version fails closed on the SQL text
-check.</p>
-<h2 data-number="1.20" id="unstick-cloud-uploads-without-rebuilding-previews"><span class="header-section-number">1.20</span> Unstick cloud uploads without
+Checked natively on 16.0, 16.0.1 and 16.1. A version whose trigger SQL
+differs fails closed on the SQL text check; the watcher accepts any 16.x
+and leaves the decision to that check.</p>
+<h2 data-number="1.20" id="finish-a-sync-record-left-updating"><span class="header-section-number">1.20</span> Finish a Sync record left
+<code>updating</code></h2>
+<p><strong>Symptom.</strong> Sync shows a few photos waiting and never
+moves. In <code>AgPendingOzDocs</code> one row is <code>updating</code>
+and the rest are <code>asset_ready</code>.
+<code>LrClassicLogs/LrCatDownloadOperations.log</code> has
+<code>starting processAssetReadyPayload &lt;id&gt;</code> for that row
+and no <code>Ending</code> line. Both times this happened on the
+reference catalog (16.0 and 16.1), the record was a second cloud record
+for a photo that was already linked: Classic had just made a “Copy 1”
+virtual copy and linked it.</p>
+<p><strong>Mechanism.</strong> The processing step never returns, so the
+records behind it wait. A restart releases them, but the hung row stays
+<code>updating</code>: Classic’s launch-time reset only retries
+<code>error</code> rows.</p>
+<p><strong>Procedure.</strong></p>
+<ol type="1">
+<li>Quit Classic normally and reopen it. Do not finish a row while the
+process that started it is still running: its step may still be
+pending.</li>
+<li>In the new process, hand the row back to Lightroom’s own
+<code>LrCatDownloadOperations.processDownloadComplete(request, {ozDocId}, ozCatalogId, ozUserId)</code>.
+The <code>finish</code> phase in <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/lrc16/README.md">classic/lrc16</a>
+does this for rows listed in <code>FINISH-REQUEST.txt</code>, after
+checking each is still <code>updating</code> with the same
+<code>revId</code>, is linked to exactly one image, and is not held by
+an ordinary request. <code>bin/lrc16_watcher.py</code> writes that list
+itself for rows whose processing started before the current launch. For
+a row hung in the running process, it shows a popup after 30 minutes
+asking you to restart.</li>
+</ol>
+<p><strong>Verify.</strong> The log shows a new
+<code>starting</code>/<code>Ending processAssetReadyPayload</code> pair
+for the row, the row is gone from <code>AgPendingOzDocs</code>, and its
+link (to the copy) is unchanged. On the reference catalog this took
+under a second, and the queue was empty afterwards.</p>
+<p><strong>Undo.</strong> Nothing of our own is written; Lightroom
+performs its normal completion.</p>
+<p><strong>Limits.</strong> Seen and fixed twice. The cause of the hang
+is not known; see <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/docs/ADOBE-ENGINEERS.md">For
+Adobe engineers</a>, item 4. A row that is not linked to exactly one
+image is held and reported, not finished.</p>
+<h2 data-number="1.21" id="unstick-cloud-uploads-without-rebuilding-previews"><span class="header-section-number">1.21</span> Unstick cloud uploads without
 rebuilding previews</h2>
 <p><strong>Prerequisites.</strong> A read-only view of the Sync store
 (<code>&lt;Catalog&gt; Sync.lrdata/&lt;cloud catalog id&gt;/Managed Catalog.mcat</code>
 and <code>.wfindex</code>, opened with <code>mode=ro</code>) and the
 list of stuck asset IDs. Decide each photo’s route from what you find
 there; the Sync count alone does not tell you.</p>
-<p><strong>Procedure.</strong> Try 1–5 photos per route first. <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/classic/sync-recovery/README.md">classic/sync-recovery</a>
+<p><strong>Procedure.</strong> Try 1–5 photos per route first. <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/classic/sync-recovery/README.md">classic/sync-recovery</a>
 generates each action.</p>
 <ol type="1">
 <li><strong>An error is recorded</strong> (for example 404
@@ -1279,7 +1335,7 @@ Classic 16.0. Repointing already-synced records can create one
 metadata-only revision each, accepted by the server, with no binary
 sent. Previews whose local bytes differ from the cloud’s copy must not
 be repointed, because that would upload a replacement.</p>
-<h2 data-number="1.21" id="separate-sync-stages-and-counts"><span class="header-section-number">1.21</span> Separate Sync stages and
+<h2 data-number="1.22" id="separate-sync-stages-and-counts"><span class="header-section-number">1.22</span> Separate Sync stages and
 counts</h2>
 <p><strong>Prerequisites.</strong> Define which photos, collections,
 revisions, and direction you are measuring. Keep UI counts, pending
@@ -1315,7 +1371,7 @@ different queue stages; subtracting two unrelated counters cannot
 identify completed uploads. A retry receipt must bind actual emitted
 revisions, because the native sequence is globally allocated rather than
 a per-document old-plus-one edit count.</p>
-<h2 data-number="1.22" id="verify-a-smart-preview-at-the-level-you-need"><span class="header-section-number">1.22</span> Verify a Smart Preview at the
+<h2 data-number="1.23" id="verify-a-smart-preview-at-the-level-you-need"><span class="header-section-number">1.23</span> Verify a Smart Preview at the
 level you need</h2>
 <p><strong>Prerequisites.</strong> Bind the exact existing image/file
 UUID and the literal native preview path. Collision suffixes can be
@@ -1351,7 +1407,7 @@ preview family during recovery.</p>
 full-resolution original for every purpose. Two legacy render controls
 do not establish modern external-XMP readiness or current Classic
 offline editing for the whole library.</p>
-<h2 data-number="1.23" id="isolate-a-stalled-smart-preview-batch"><span class="header-section-number">1.23</span> Isolate a stalled Smart
+<h2 data-number="1.24" id="isolate-a-stalled-smart-preview-batch"><span class="header-section-number">1.24</span> Isolate a stalled Smart
 Preview batch</h2>
 <p><strong>Prerequisites.</strong> Preserve the exact requested photo
 IDs, batch intent, returned callbacks and existing previews. Keep
@@ -1437,7 +1493,7 @@ original failed/pending receipts. Record recovery closure separately
 from successful SDK completion. A small successful batch does not
 qualify an unattended full-catalog controller or justify another large
 retry.</p>
-<h2 data-number="1.24" id="keep-a-bulk-preview-build-cooperative"><span class="header-section-number">1.24</span> Keep a bulk preview build
+<h2 data-number="1.25" id="keep-a-bulk-preview-build-cooperative"><span class="header-section-number">1.25</span> Keep a bulk preview build
 cooperative</h2>
 <p><strong>Prerequisites.</strong> Verify the existing Classic
 executable, PID and launch time; record that identity and its observed
@@ -1466,7 +1522,7 @@ cleanup.</p>
 <p><strong>Limits.</strong> This changes scheduling, not core affinity,
 a CPU quota or an RSS cap. It does not settle native calls, release
 leases or authorize another build.</p>
-<h2 data-number="1.25" id="reuse-offline-converter-built-smart-previews"><span class="header-section-number">1.25</span> Reuse offline converter-built
+<h2 data-number="1.26" id="reuse-offline-converter-built-smart-previews"><span class="header-section-number">1.26</span> Reuse offline converter-built
 Smart Previews</h2>
 <p><strong>Prerequisites.</strong> Originals remain retained and stable.
 Pin the installed converter version and explicit output options. Use a
@@ -1510,7 +1566,7 @@ with a lossy preview.</p>
 public Adobe cache-installation contract or a general batch command
 supplied by this starter. Successful adoption does not prove every
 camera, warning, profile, crop or encoded plane is interchangeable.</p>
-<h2 data-number="1.26" id="map-and-clone-classic-previews-into-cloud-precisely"><span class="header-section-number">1.26</span> Map and clone Classic previews
+<h2 data-number="1.27" id="map-and-clone-classic-previews-into-cloud-precisely"><span class="header-section-number">1.27</span> Map and clone Classic previews
 into Cloud precisely</h2>
 <p><strong>Prerequisites.</strong> Apps are normally closed for file
 publication. Bind each exact Classic image/file UUID to its current
@@ -1558,7 +1614,7 @@ not grounds to remove its original.</p>
 separately qualified identity route. The known-SHA recipe cannot
 silently admit that population. The two legacy tests below used such a
 narrower route and qualify only their tested class.</p>
-<h2 data-number="1.27" id="register-placed-clones-with-clouds-own-proxy-loader"><span class="header-section-number">1.27</span> Register placed clones with
+<h2 data-number="1.28" id="register-placed-clones-with-clouds-own-proxy-loader"><span class="header-section-number">1.28</span> Register placed clones with
 Cloud’s own proxy loader</h2>
 <p><strong>Prerequisites.</strong> Clones already placed and verified
 against each document’s <code>importSource.proxySHA256</code>. A fresh
@@ -1566,7 +1622,7 @@ Cloud launch under network and original-source denial with zero sockets
 observed. A closed read-only ledger of every unregistered document with
 a clone at its literal native path, the full current body, annotation,
 revision and stored labels. Accessibility permission for one menu
-selection. <code>cloud/scripts/proxy_register.py</code> and <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/CLOUD-PROXY-REGISTRATION.md">docs/CLOUD-PROXY-REGISTRATION.md</a>
+selection. <code>cloud/scripts/proxy_register.py</code> and <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/CLOUD-PROXY-REGISTRATION.md">docs/CLOUD-PROXY-REGISTRATION.md</a>
 supply the tooling.</p>
 <p><strong>Procedure.</strong> Placement alone registers nothing:
 465,411 exact clones stayed <code>needsProxyDownload</code> for five
@@ -1606,7 +1662,7 @@ row hold registered nothing on its first attempt; a 5-second guard
 freshness with a once-per-second refresher stalled an earlier settings
 batch. Documents without an expected proxy hash belong to the separately
 qualified route above.</p>
-<h2 data-number="1.28" id="test-offline-rendering-and-editing-without-overstating-undo"><span class="header-section-number">1.28</span> Test offline rendering and
+<h2 data-number="1.29" id="test-offline-rendering-and-editing-without-overstating-undo"><span class="header-section-number">1.29</span> Test offline rendering and
 editing without overstating Undo</h2>
 <p><strong>Prerequisites.</strong> Keep a complete current
 develop/history baseline and exact preview identities. Define actual
@@ -1644,7 +1700,7 @@ render-only test should require no develop changes.</p>
 external-XMP images ready. Two legacy renders do not qualify every
 absent-proxy-SHA asset or Classic offline editing. An early unchanged
 persisted snapshot can precede later normal settings Sync.</p>
-<h2 data-number="1.29" id="recover-exact-settings-without-resetting-edits"><span class="header-section-number">1.29</span> Recover exact settings without
+<h2 data-number="1.30" id="recover-exact-settings-without-resetting-edits"><span class="header-section-number">1.30</span> Recover exact settings without
 resetting edits</h2>
 <p><strong>Prerequisites.</strong> Observe the current cloud
 asset/revision, exact requested XMP whole-file SHA and size, local XMP
@@ -1688,7 +1744,7 @@ gates. Whole admitted-preview embedded-XMP scanning found zero exact
 requested-hash matches across two temporal read-only snapshots; do not
 call them one atomic snapshot or treat old packets as current
 settings.</p>
-<h2 data-number="1.30" id="recover-a-selected-proxy-missing-upload"><span class="header-section-number">1.30</span> Recover a selected
+<h2 data-number="1.31" id="recover-a-selected-proxy-missing-upload"><span class="header-section-number">1.31</span> Recover a selected
 proxy-missing upload</h2>
 <p><strong>Prerequisites.</strong> Identify the exact current Cloud
 document/revision and error, expected proxy bytes and current local
@@ -1735,7 +1791,7 @@ stall. Earlier preview work also encountered map/count delays and
 resolver failures; a candidate whole-catalog preview-cache invalidation
 route was researched without establishing it as the runtime cause of
 every stall.</p>
-<h2 data-number="1.31" id="recover-verification-after-a-successful-native-action"><span class="header-section-number">1.31</span> Recover verification after a
+<h2 data-number="1.32" id="recover-verification-after-a-successful-native-action"><span class="header-section-number">1.32</span> Recover verification after a
 successful native action</h2>
 <p><strong>Prerequisites.</strong> Preserve the original native journal
 and failed wrapper receipt. Determine whether Add, relink, preview
@@ -1764,7 +1820,7 @@ rollback or repetition.</p>
 <p><strong>Limits.</strong> Do not clear a completed UI owner to satisfy
 a Main guard. Historical owner identity is provenance; validate its
 retained native snapshot in the proper Main-owned preflight.</p>
-<h2 data-number="1.32" id="classify-identity-before-merging-or-deleting"><span class="header-section-number">1.32</span> Classify identity before
+<h2 data-number="1.33" id="classify-identity-before-merging-or-deleting"><span class="header-section-number">1.33</span> Classify identity before
 merging or deleting</h2>
 <p><strong>Prerequisites.</strong> Retain both versions and independent
 catalog/cloud records. Write down which identity is needed for the
@@ -1836,7 +1892,7 @@ rather than overwriting the accepted master.</p>
 universal proof of absence. Filename digits are not independent
 camera-counter evidence. Byte equality does not authorize merging
 records or deleting one copy.</p>
-<h2 data-number="1.33" id="route-native-fingerprints-by-format"><span class="header-section-number">1.33</span> Route native fingerprints by
+<h2 data-number="1.34" id="route-native-fingerprints-by-format"><span class="header-section-number">1.34</span> Route native fingerprints by
 format</h2>
 <p><strong>Prerequisites.</strong> State which identity the operation
 requires: bytes, exposure provenance, decoded image content, native
@@ -1893,7 +1949,7 @@ equality. Pixel equality is not interchangeable develop settings. Byte
 equality is not automatic duplicate-deletion authority. Keep conversion
 variants and virtual copies until an action-specific preservation
 decision is made.</p>
-<h2 data-number="1.34" id="prove-a-backup-holds-every-photo-before-deleting-it"><span class="header-section-number">1.34</span> Prove a backup holds every
+<h2 data-number="1.35" id="prove-a-backup-holds-every-photo-before-deleting-it"><span class="header-section-number">1.35</span> Prove a backup holds every
 photo before deleting it</h2>
 <p><strong>Symptom.</strong> A source tree, such as
 <code>/Volumes/Archive/Photos</code>, should already be held by a
@@ -1970,7 +2026,7 @@ is evidence, not proof for every record. This cookbook links the owning
 books for their tests and qualification; it has no retained deletion
 control of its own, and the procedure says nothing about cloud copies,
 which Lightroom manages separately.</p>
-<h2 data-number="1.35" id="replace-a-damaged-original-with-its-intact-conversion"><span class="header-section-number">1.35</span> Replace a damaged original
+<h2 data-number="1.36" id="replace-a-damaged-original-with-its-intact-conversion"><span class="header-section-number">1.36</span> Replace a damaged original
 with its intact conversion</h2>
 <p><strong>Symptom.</strong> An original DNG is truncated on disk:
 Lightroom cannot build a preview or reports the file as damaged, and
@@ -2025,7 +2081,7 @@ converter version can render the same settings differently, so inspect
 every replaced photo in Lightroom rather than assuming equality. This is
 a procedure, not a retained native control in this cookbook’s evidence
 table.</p>
-<h2 data-number="1.36" id="browse-and-rate-with-the-originals-offline"><span class="header-section-number">1.36</span> Browse and rate with the
+<h2 data-number="1.37" id="browse-and-rate-with-the-originals-offline"><span class="header-section-number">1.37</span> Browse and rate with the
 originals offline</h2>
 <p><strong>Symptom.</strong> The originals are on a disk that is not
 attached, but you want to cull them in another application, such as
@@ -2079,7 +2135,7 @@ the sidecar, and a four-property sidecar is not the photo’s full state.
 Label names and color classes also differ between applications. Until a
 procedure is qualified, keep the sidecars and journal as the record of
 the culling.</p>
-<h2 data-number="1.37" id="reconcile-catalog-xmp-ratings-and-dates"><span class="header-section-number">1.37</span> Reconcile catalog, XMP,
+<h2 data-number="1.38" id="reconcile-catalog-xmp-ratings-and-dates"><span class="header-section-number">1.38</span> Reconcile catalog, XMP,
 ratings and dates</h2>
 <p><strong>Prerequisites.</strong> Retain catalog develop/metadata
 fields, sidecar or embedded XMP, an untouched reference when available,
@@ -2124,7 +2180,7 @@ catalog to clear conflict badges.</p>
 proves a specific historical writer. Do not infer a date’s capture
 meaning from a settings panel’s timestamp, file mtime, filename or a
 single scalar flag.</p>
-<h2 data-number="1.38" id="start-with-supported-performance-maintenance"><span class="header-section-number">1.38</span> Start with supported
+<h2 data-number="1.39" id="start-with-supported-performance-maintenance"><span class="header-section-number">1.39</span> Start with supported
 performance maintenance</h2>
 <p>For ordinary performance trouble, begin with Adobe’s guidance:
 adequate free space, catalog/previews on appropriate fast storage,
@@ -2137,7 +2193,7 @@ maintenance did not explain. They are useful only when exact current
 evidence qualifies the mechanism. A measured API body, copy benchmark,
 native mapping transition, file publication, and server completion are
 different results. Report the one you actually verified.</p>
-<h2 data-number="1.39" id="a-receipt-you-can-reuse"><span class="header-section-number">1.39</span> A receipt you can reuse</h2>
+<h2 data-number="1.40" id="a-receipt-you-can-reuse"><span class="header-section-number">1.40</span> A receipt you can reuse</h2>
 <p>A useful result says: what was requested, which actual sources/owners
 were bound, what was submitted once, the genuine terminal, expected
 native changes, preserved records/bytes, independently observed outcome,
@@ -2162,13 +2218,13 @@ paths and catalog/cloud identifiers with role names and scoped counts.
 Publish your own source and synthetic controls; link primary
 documentation for supported product behavior. Do not redistribute
 decompiled proprietary bodies or signed credentials.</p>
-<h2 data-number="1.40" id="recover-exact-c2pa-auxiliary-payloads"><span class="header-section-number">1.40</span> Recover exact C2PA auxiliary
+<h2 data-number="1.41" id="recover-exact-c2pa-auxiliary-payloads"><span class="header-section-number">1.41</span> Recover exact C2PA auxiliary
 payloads</h2>
 <p><strong>Symptom.</strong> A locally registered preview and cached
 settings can coexist with pending auxiliary downloads. Inspect the
 actual auxiliary type; content-authenticity payloads are distinct from
 editing masks.</p>
-<p><strong>Method.</strong> The optional <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/BIGTABLE-AUXILIARIES.md">BigTable
+<p><strong>Method.</strong> The optional <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/BIGTABLE-AUXILIARIES.md">BigTable
 extraction recipe</a> uses an isolated APFS copy of closed Classic
 storage, raw-byte read-only access, and exact requested digest/SHA/size
 checks. It exports payloads without changing Cloud’s catalog or cache.
@@ -2184,9 +2240,9 @@ step.</p>
 <strong>2026-10-21</strong>, not a claim that the entire catalog/cloud
 recovery is complete. Read the README for the current public
 implementation and release limits.</p>
-<h2 data-number="1.41" id="diagnose-cloud-throughput-and-verify-native-query-repairs"><span class="header-section-number">1.41</span> Diagnose Cloud throughput and
+<h2 data-number="1.42" id="diagnose-cloud-throughput-and-verify-native-query-repairs"><span class="header-section-number">1.42</span> Diagnose Cloud throughput and
 verify native query repairs</h2>
-<p>Use <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/CLOUD-PERFORMANCE-DIAGNOSIS.md">Cloud
+<p>Use <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/CLOUD-PERFORMANCE-DIAGNOSIS.md">Cloud
 performance diagnosis</a> to separate preview scheduler capacity, actual
 HTTP cost limits and database work. Four covering indexes and genuine
 status-table statistics have now been installed through the native
@@ -2211,7 +2267,7 @@ writers give up after about 5 seconds, so they logged hundreds of
 “database is locked” errors, and the grid, loupe filmstrip and trash
 views stopped updating until restart. No data was damaged, but don’t use
 that method. The next recipe replaces it.</p>
-<h2 data-number="1.42" id="re-add-cloud-indexes-at-every-launch-without-disturbing-the-app"><span class="header-section-number">1.42</span> Re-add Cloud indexes at every
+<h2 data-number="1.43" id="re-add-cloud-indexes-at-every-launch-without-disturbing-the-app"><span class="header-section-number">1.43</span> Re-add Cloud indexes at every
 launch without disturbing the app</h2>
 <p><strong>Symptom.</strong> Sync-status panels, cache-size checks and
 settings cleanup run queries that take seconds each on a large Cloud
@@ -2220,7 +2276,7 @@ launch.</p>
 <p><strong>Prerequisites.</strong> A backup of
 <code>Lightroom Library.lrlibrary</code> taken while Cloud is quit.
 Statistics from <code>ANALYZE asset_sync_status_ui</code> (they
-persist). Read <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/CLOUD-INDEXES.md">Cloud
+persist). Read <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/CLOUD-INDEXES.md">Cloud
 indexes</a> first.</p>
 <p><strong>Method.</strong> <code>freeze_build.py</code> waits for 30 s
 without database changes, freezes Cloud with <code>SIGSTOP</code>, takes
@@ -2242,11 +2298,11 @@ which deletes the indexes.</p>
 <p><strong>Limits.</strong> This is an external write to a live Adobe
 database and is not supported by Adobe. Each extra index slows Cloud’s
 own writes slightly.</p>
-<h2 data-number="1.43" id="download-every-cloud-smart-preview-through-outages"><span class="header-section-number">1.43</span> Download every Cloud Smart
+<h2 data-number="1.44" id="download-every-cloud-smart-preview-through-outages"><span class="header-section-number">1.44</span> Download every Cloud Smart
 Preview through outages</h2>
 <p><strong>Symptom.</strong> “Store all Smart Previews locally” leaves
 hundreds of thousands pending for days.</p>
-<p><strong>Method.</strong> The <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/CLOUD-PREVIEW-DOWNLOAD.md">preview
+<p><strong>Method.</strong> The <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/CLOUD-PREVIEW-DOWNLOAD.md">preview
 download controller</a> asks Cloud’s ordinary <code>getProxyPaths</code>
 for each photo: 12 requests of 32 photos at a time. It backs off when a
 batch comes back as all <code>CannotSync</code>, retries transient
@@ -2256,12 +2312,12 @@ overnight run on an 868,000-photo library. The 529 refused during a
 45-minute outage all succeeded on retry.</p>
 <p><strong>Limits.</strong> Quitting Cloud ends the run. Originals are
 not downloaded.</p>
-<h2 data-number="1.44" id="explain-a-cloud-sync-indicator-that-never-settles"><span class="header-section-number">1.44</span> Explain a Cloud Sync indicator
+<h2 data-number="1.45" id="explain-a-cloud-sync-indicator-that-never-settles"><span class="header-section-number">1.45</span> Explain a Cloud Sync indicator
 that never settles</h2>
 <p><strong>Symptom.</strong> Sync keeps showing activity, and View opens
 an empty list.</p>
 <p><strong>Method.</strong> Decode <code>asset_sync_status_ui</code> for
-your keep-locally configuration with the <a href="https://github.com/firstpair/lightroom/blob/4a59cd317e4f51f8d2badcada6baba2d0a083fcf/cloud/docs/CLOUD-SYNC-STATUS.md">status-code
+your keep-locally configuration with the <a href="https://github.com/firstpair/lightroom/blob/499cc7af8dc6047a70080de279efa8494ab84f3d/cloud/docs/CLOUD-SYNC-STATUS.md">status-code
 table</a>. In the reference library, 3 photos remained. They were
 imported on an iPad that never finished uploading: no server renditions,
 no thumbnail, and a refusal decided from the photo’s own record.</p>

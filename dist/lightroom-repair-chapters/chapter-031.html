@@ -5,9 +5,10 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-17" />
+  <meta name="dcterms.date" content="2026-12-23" />
   <meta name="description" content="A practical cookbook of verified Lightroom repairs, preservation gates and version-sensitive performance mechanisms." />
-  <title>Recover exact settings without resetting edits</title>
+  <title>Test offline rendering and editing without overstating
+Undo</title>
   <style>
     div.sitenav { display: flex; flex-direction: row; flex-wrap: wrap; }
     span.navlink { flex: 1; }
@@ -16,6 +17,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -47,59 +54,52 @@
 </div>
 <div class="sitenav">
 <span class="navlink">
-<span class="navlink-label">Next:</span> <a href="chapter-032.html" accesskey="n" rel="next">Recover a selected proxy-missing upload</a>
+<span class="navlink-label">Next:</span> <a href="chapter-032.html" accesskey="n" rel="next">Recover exact settings without resetting edits</a>
 </span>
 <span class="navlink">
-<span class="navlink-label">Previous:</span> <a href="chapter-030.html" accesskey="p" rel="previous">Test offline rendering and editing without overstating Undo</a>
+<span class="navlink-label">Previous:</span> <a href="chapter-030.html" accesskey="p" rel="previous">Register placed clones with Cloud’s own proxy loader</a>
 </span>
 </div>
 </nav>
 <h2 data-number="1.29"
-id="recover-exact-settings-without-resetting-edits"><span
-class="header-section-number">1.29</span> Recover exact settings without
-resetting edits</h2>
-<p><strong>Prerequisites.</strong> Observe the current cloud
-asset/revision, exact requested XMP whole-file SHA and size, local XMP
-annotation/path/error state, and required masks, auxiliary data, and
-profiles. Keep signed links and private identifiers out of public
-reports.</p>
-<p><strong>Procedure.</strong> A preview supplies image data, not
-necessarily the current settings. In the examined Lightroom build,
-pending or failed settings status can keep Edit waiting even when a
-simpler download flag is clear. An exact cached XMP can be published
-without overwrite under its actual content hash when the current native
-document requests those same bytes; ordinary native selection/load must
-adopt it. The independent SHA/size gate is essential even if the native
-branch happens to accept a filename.</p>
-<p>Do not manufacture settings from an embedded packet merely because it
-contains develop fields. Do not label approximate XML with the requested
-SHA, edit revisions or availability flags externally, or use
-Reset/Legacy Update as recovery of existing edits. Adobe describes
-ordinary catalog/XMP metadata storage; that does not document or approve
-this internal cache route. <a
-href="https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/metadata-basics-actions.html">Adobe:
-metadata and XMP</a>.</p>
-<p><strong>Verify.</strong> Retain full typed public develop/body
-fields, revisions, annotations, and separately indexed labels. Require
-native adoption and a post-load persisted observation. One exact
-standalone XMP control was adopted offline without a
-develop-body/revision change, and a normal same-sandbox cold restart
-cleared Waiting for Settings. Numeric editing was not tested. The
-50,443-asset exact-cache roster is an admission roster, with
-<strong>zero completed bulk adoption</strong>. A bulk constructor
-attempt failed before admission; a prepared successor is not a runtime
-receipt.</p>
-<p><strong>Undo.</strong> Preserve the cache source and publication
-journal. Withdraw only an exact owned unused publication if needed. A
-settings rewrite, Reset, or new cloud revision is a different operation
-with different rollback consequences.</p>
-<p><strong>Limits.</strong> Keep 5,756 profile-info holds separate from
-accepted candidates. Mutable <code>cameraProfileInfo</code> metadata is
-neither proof of a missing binary nor permission to ignore the
-dictionary. Required masks/profiles and rendering fidelity remain real
-gates. Whole admitted-preview embedded-XMP scanning found zero exact
-requested-hash matches across two temporal read-only snapshots; do not
-call them one atomic snapshot or treat old packets as current
-settings.</p>
+id="test-offline-rendering-and-editing-without-overstating-undo"><span
+class="header-section-number">1.29</span> Test offline rendering and
+editing without overstating Undo</h2>
+<p><strong>Prerequisites.</strong> Keep a complete current
+develop/history baseline and exact preview identities. Define actual
+network and original-source denial. For deliberate edit tests, record
+numeric settings before, during, after Undo and after normal reconnect;
+user permission for the edit is required.</p>
+<p><strong>Procedure.</strong> Cold-start Cloud within the defined
+boundary. Select the exact photo, render at Fit and 100%, and
+distinguish enabled controls from a settings-wait or legacy-update
+panel. If authorized, make one recorded edit, undo it normally, then
+observe both Cloud and Classic after Sync resumes.</p>
+<p><strong>Verify.</strong> Two modern controls, a DNG original and a
+JPEG original with DNG proxy, rendered while Wi-Fi was off; the operator
+reported Auto slider changes and Command-Z. The first persisted settings
+stayed unchanged. For the JPEG, a later native Classic observation
+received Auto settings and a new mobile-origin history step: Exposure
+0→0.04, Contrast 0→5, Blacks 0→−14, Vibrance 0→19, Saturation 0→4.
+Editing succeeded, but exact restoration after Undo is <strong>not
+established</strong>. All four Classic/Cloud preview files retained
+their exact bytes and five-field identities even after that settings
+propagation.</p>
+<p>Two later PENTAX K-7 legacy controls rendered Fit/100% under Cloud
+network and original-source denial with exact clone read-access
+descriptors. Their preview identities, Main settings/history and Cloud
+public develop fields stayed protected. Both demanded Legacy Settings
+Update before editing. No Update, Reset, edit or export was attempted.
+Read-access descriptors are observed open access, not kernel read
+traces.</p>
+<p><strong>Undo.</strong> Normal Undo is an operation to verify, not an
+automatic preservation receipt. If post-reconnect values differ,
+preserve the actual edit/history outcome and ask for a separately
+authorized correction rather than silently restoring old values. A
+render-only test should require no develop changes.</p>
+<p><strong>Limits.</strong> Two modern controls do not prove all modern
+external-XMP images ready. Two legacy renders do not qualify every
+absent-proxy-SHA asset or Classic offline editing. An early unchanged
+persisted snapshot can precede later normal settings Sync.</p>
 </body>
 </html>
