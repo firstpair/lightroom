@@ -68,3 +68,13 @@ Adds the Classic 16.0 runtime fixes, stuck-upload recovery and the note for Adob
 - Published as FirstPair commit `a18469a` (*Publish FirstPair Lightroom Repair 1.2.0-4a59cd31 (full)*), with PDF and EPUB copies in `~/icloud/books`.
 - The production deploy and smoke check ran in the same session.
 - The online reader shows the new recipes.
+
+## Edition 1.3.0 (2026-12-23)
+
+Adds the Classic 16.x launcher (16.1, popups) and the recipe for finishing a Sync record left `updating`.
+- Built from source commit `499cc7af`.
+- The library verifier passed: PDF layout, EPUB and both HTML readers.
+- Page 18 (the new recipe) was inspected visually; a run-together list was fixed and the book rebuilt before commit.
+- Published as FirstPair commit `24a63db` (*Publish FirstPair Lightroom Repair 1.3.0-499cc7af (full)*), with PDF and EPUB copies in `~/icloud/books`.
+- Published with `--no-build` from the committed `dist/`. The production deploy and live catalog/reader check ran in the publisher; the site smoke check was then run against production (601 checks passed).
+- The online reader shows the new recipe.
