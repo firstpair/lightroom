@@ -214,6 +214,18 @@ def journaled():
         return [json.loads(x) for x in f]
 
 
+def open_swaps():
+    """Swaps still in force: the latest journal entry for that Cloud file is its swap.
+
+    A file can be swapped, purged, replaced by Cloud and swapped again; the new swap reuses the
+    same retained path, so older swap entries must not be acted on again.
+    """
+    last = {}
+    for r in journaled():
+        last[r["cloud"]] = r
+    return [r for r in last.values() if r["event"] == "swapped"]
+
+
 def apply(limit):
     apps_closed()
     store_closed()
@@ -257,8 +269,8 @@ def rollback():
     store_closed()
     n = 0
     with open(JOURNAL, "a") as j:
-        for r in journaled():
-            if r["event"] == "swapped" and os.path.exists(r["retained"]):
+        for r in open_swaps():
+            if os.path.exists(r["retained"]):
                 assert sha(r["retained"]) == r["sha256"]
                 if L.renameatx_np(-2, os.fsencode(r["retained"]), -2, os.fsencode(r["cloud"]), 2):
                     err("renameatx_np")
@@ -279,8 +291,8 @@ def purge(before=None):
     apps_closed()
     n = gone = 0
     with open(JOURNAL, "a") as j:
-        for r in journaled():
-            if r["event"] == "swapped" and os.path.exists(r["retained"]) and (before is None or r["utc"] < before):
+        for r in open_swaps():
+            if os.path.exists(r["retained"]) and (before is None or r["utc"] < before):
                 assert os.path.commonpath([r["retained"], RETAINED]) == RETAINED
                 if os.path.exists(r["cloud"]):
                     assert sha(r["cloud"]) == r["sha256"], r["cloud"]
